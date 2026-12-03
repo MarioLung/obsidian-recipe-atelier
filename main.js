@@ -437,6 +437,8 @@ const EN = {
  "Anteil der Summe in %": "Share of the total in %",
   "Statt der Summe nur eine Zutat dieses Teils verwenden": "Use one ingredient of this part instead of the total",
   "Summe des Teils": "Total of the part",
+  "Bemerkung zur Summenzeile": "Note for the total row",
+  "z. B. 24 Stunden Quellzeit": "e.g. 24 hours soaking time",
   "Teigeinlage": "Dough weight",
   "je Preß": "per press",
   "je Stück": "per piece",
@@ -1149,6 +1151,7 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
     sh.text(o.total, 1, p.totalLabel || tx("Summe"), XS.bold);
     sh.f(o.total, 2, "SUM(G" + o.first + ":G" + o.last + ")/1000", pc.total / 1000, XS.sum);
     sh.text(o.total, 3, "kg", XS.bold);
+    if (p.totalNote) sh.text(o.total, 6, p.totalNote, XS.note);
     const pcost = pc.rows.reduce((s, x) => s + (x.cost || 0), 0);
     if (pc.rows.some((x) => x.cost != null)) {
       sh.f(o.total, 9, "SUM(I" + o.first + ":I" + o.last + ")", pcost, XS.sumMoney);
@@ -1954,7 +1957,7 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       if (pc.total > 0 && (p.mode === "percent" || p.totalLabel)) {
         const tr = tb.createEl("tr", { cls: "rm-total" });
         tr.createEl("td", { text: p.totalLabel || tx("Summe") });
-        tr.createEl("td");
+        tr.createEl("td", { cls: "rm-muted", text: p.totalNote || "" });
         tr.createEl("td", { cls: "rm-num", text: plugin.weightText(pc.total) });
         if (showPct) tr.createEl("td");
         if (showCostCol) tr.createEl("td", { cls: "rm-cost" });
@@ -2929,6 +2932,10 @@ class RecipeEditorView extends ItemView {
     const tl = tf.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("z. B. Mischteig, Fülle") });
     tl.value = p.totalLabel || "";
     tl.oninput = () => { p.totalLabel = tl.value; this.scheduleSave(); };
+    const tnf = this.field(cfg, tx("Bemerkung zur Summenzeile"));
+    const tn = tnf.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("z. B. 24 Stunden Quellzeit") });
+    tn.value = p.totalNote || "";
+    tn.oninput = () => { p.totalNote = tn.value; this.scheduleSave(); };
     const af = this.field(cfg, tx("Alternative zu (Gruppe)"));
     const ai = af.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("z. B. Füllung"), attr: { list: "rm-alt-" + this.listId } });
     ai.value = p.altGroup || "";
