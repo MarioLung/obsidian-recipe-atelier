@@ -437,6 +437,7 @@ const EN = {
  "Anteil der Summe in %": "Share of the total in %",
   "Statt der Summe nur eine Zutat dieses Teils verwenden": "Use one ingredient of this part instead of the total",
   "Summe des Teils": "Total of the part",
+  "Verknüpfung bearbeiten": "Edit link",
   "Hinweis zum Stückgewicht": "Note on piece weight",
   "Wird bei „≈ n Stück“ angezeigt, z. B. Größe M (53 bis unter 63 g).": "Shown next to “≈ n pieces”, e.g. size M (53 to under 63 g).",
   "Umbenennen nicht möglich: ": "Rename not possible: ",
@@ -3133,14 +3134,41 @@ class RecipeEditorView extends ItemView {
           this.changed();
         };
       }
-      const nameTd = tr.createEl("td");
+      const nameTd = tr.createEl("td", { cls: "rm-name-cell" });
+      if (!this.openLinks) this.openLinks = new Set();
+      const linkOpen = !!ing.refPart && this.openLinks.has(ing.id);
+      let panel = null;
+        const nameIn = nameTd.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("Zutat"), attr: { list: this.listId } });
+        nameIn.value = ing.name;
+        nameIn.oninput = () => {
+          ing.name = nameIn.value;
+          const hit = this.ingList.find((x) => x.name.trim().toLowerCase() === ing.name.trim().toLowerCase());
+          ing.ingId = hit && hit.id ? hit.id : 0;
+          this.changed();
+        };
       if (ing.refPart) {
-        const ps = nameTd.createEl("select", { cls: "dropdown rm-input" });
+        /* Verknüpfung: kompakte Zusammenfassung, Details klappen unter der Zeile auf */
+        const srcPart = ing.refPart === "__total__" ? null : d.parts.find((x) => x.id === ing.refPart);
+        const nameOf = (pp, id) => (id === "__base__" ? tx("Basis (100 %) des Teils") : id ? ((pp && pp.ingredients.find((x) => x.id === id)) || {}).name || "?" : "");
+        let sum = (srcPart ? srcPart.name : tx("Rezeptgewicht")) + (ing.refIng ? " · " + nameOf(srcPart, ing.refIng) : "");
+        if (ing.refMinus) sum += " − " + nameOf(srcPart, ing.refMinus);
+        (ing.refTerms || []).forEach((t) => { const tp0 = t.part === "__total__" ? null : d.parts.find((x) => x.id === t.part); sum += (t.s < 0 ? " − " : " + ") + (tp0 ? tp0.name : tx("Rezeptgewicht")) + (t.ing ? " · " + nameOf(tp0, t.ing) : ""); });
+        if (ing.refPct > 0 && ing.refPct !== 100) sum += " × " + fmt(ing.refPct, 2) + " %";
+        const chip = nameTd.createEl("button", { cls: "rm-link-chip" + (linkOpen ? " is-open" : ""), attr: { "aria-label": tx("Verknüpfung bearbeiten") } });
+        setIcon(chip.createSpan({ cls: "rm-link-chip-icon" }), "link");
+        chip.createSpan({ cls: "rm-link-chip-text", text: sum });
+        setIcon(chip.createSpan({ cls: "rm-link-chip-chev" }), linkOpen ? "chevron-up" : "chevron-down");
+        chip.onclick = () => { if (this.openLinks.has(ing.id)) this.openLinks.delete(ing.id); else this.openLinks.add(ing.id); this.render(); };
+        if (linkOpen) {
+          panel = activeDocument.createElement("div");
+          panel.className = "rm-link-panel";
+
+        const ps = panel.createEl("select", { cls: "dropdown rm-input" });
         d.parts.forEach((x) => ps.createEl("option", { value: x.id, text: "⛓ " + x.name + (x.id === p.id ? " (" + tx("diese Teile, Zeilen darüber") + ")" : "") }));
         ps.createEl("option", { value: "__total__", text: "⛓ " + tx("Rezeptgewicht (gesamt, ohne diesen Teil)") });
         ps.value = ing.refPart;
         ps.onchange = () => { ing.refPart = ps.value; ing.refMinus = ""; ing.refIng = ""; ing.refTerms = []; const o = d.parts.find((x) => x.id === ps.value); if (o) ing.name = o.name; this.render(); this.scheduleSave(); };
-        const opt = nameTd.createDiv("rm-link-opts");
+        const opt = panel.createDiv("rm-link-opts");
         const pctIn = opt.createEl("input", { cls: "rm-input rm-w60", type: "text", attr: { inputmode: "decimal", title: tx("Anteil der Summe in %") } });
         pctIn.value = ing.refPct > 0 && ing.refPct !== 100 ? fmt(ing.refPct, 3) : "";
         pctIn.placeholder = "100";
@@ -3165,7 +3193,7 @@ class RecipeEditorView extends ItemView {
         /* weitere Glieder (+/−) */
         ing.refTerms = ing.refTerms || [];
         ing.refTerms.forEach((t, ti) => {
-          const trow = nameTd.createDiv("rm-link-opts");
+          const trow = panel.createDiv("rm-link-opts");
           const sg = trow.createEl("select", { cls: "dropdown rm-w60" });
           sg.createEl("option", { value: "1", text: "+" }); sg.createEl("option", { value: "-1", text: "−" });
           sg.value = t.s < 0 ? "-1" : "1";
@@ -3196,15 +3224,8 @@ class RecipeEditorView extends ItemView {
           ing.refTerms.push({ s: 1, part: o2.id, ing: "" });
           this.scheduleSave(); this.render();
         };
-      } else {
-        const nameIn = nameTd.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("Zutat"), attr: { list: this.listId } });
-        nameIn.value = ing.name;
-        nameIn.oninput = () => {
-          ing.name = nameIn.value;
-          const hit = this.ingList.find((x) => x.name.trim().toLowerCase() === ing.name.trim().toLowerCase());
-          ing.ingId = hit && hit.id ? hit.id : 0;
-          this.changed();
-        };
+
+        }
       }
       const locked = !!ing.refPart || (p.perPiece > 0 && !p.inTotal && d.yield.mode === "pieces" && d.yield.pieceWeight > 0);
       const noteIn = tr.createEl("td").createEl("input", { cls: "rm-input", type: "text", placeholder: tx("z. B. 5 Stück") });
@@ -3268,6 +3289,10 @@ class RecipeEditorView extends ItemView {
           else costTd.removeAttribute("title");
         }
       });
+      if (panel) {
+        const ptr = tb.createEl("tr", { cls: "rm-link-row" });
+        ptr.createEl("td", { attr: { colspan: String(heads.length) } }).appendChild(panel);
+      }
     });
 
     /* Fuß */
