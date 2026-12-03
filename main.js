@@ -2041,7 +2041,7 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       if (!cv || !(row.grams > 0)) return "";
       const out = [];
       if (cv.pw > 0) { const n = row.grams / cv.pw; out.push("≈ " + Math.ceil(n - 1e-9) + " " + tx("Stück") + (cv.pwNote && !own ? " (" + cv.pwNote + ")" : "")); } /* Stückware nur in ganzen Zahlen, immer aufgerundet */
-      if (cv.altName) { const ag = row.grams * cv.altFaktor; out.push("≈ " + Math.ceil(ag - 1e-9) + " g " + cv.altName); } /* Umrechnung immer in ganzen g, aufgerundet */
+      if (cv.altName) { const ag = Math.round(row.grams) * cv.altFaktor; out.push("≈ " + Math.ceil(ag - 1e-6) + " g " + cv.altName); } /* Menge zuerst auf ganze g gerundet (wie in der Tabelle), dann umgerechnet und aufgerundet */
       return out.join(" · ");
     };
     const drawPart = (p, host) => {
