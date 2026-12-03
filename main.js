@@ -437,6 +437,8 @@ const EN = {
  "Anteil der Summe in %": "Share of the total in %",
   "Statt der Summe nur eine Zutat dieses Teils verwenden": "Use one ingredient of this part instead of the total",
   "Summe des Teils": "Total of the part",
+  "Rezepte für die Suche optimieren": "Optimize recipes for search",
+  " Rezepte umgestellt": " recipes converted",
   "Weitere Angaben": "More details",
   "Bemerkung zur Teigeinlage": "Note for the dough weight",
   "z. B. Pressen und 2 zusammenschleifen": "e.g. press and roll two together",
@@ -894,17 +896,65 @@ function recipeCost(r, calc, idx, skip) {
 /* ------------------------------------------------------------------ */
 /* Datei-Format                                                        */
 /* ------------------------------------------------------------------ */
+/* Der Datenblock wird als Base64 gespeichert: die Obsidian-Suche findet dann den lesbaren Zusammenfassungs-Kommentar
+   (%% rm-summary … %%) und nicht den JSON-Text. Alte Notizen mit JSON im Block werden weiterhin gelesen. */
+const B64_PREFIX = "b64:";
+const SUMMARY_RE = /\n*%% rm-summary[\s\S]*?%%[ \t]*/;
+function utf8ToB64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return btoa(bin);
+}
+function b64ToUtf8(b) {
+  const bin = atob(String(b).replace(/\s+/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function parseBlockSource(src) {
+  const t = String(src).trim();
+  return JSON.parse(t.startsWith(B64_PREFIX) ? b64ToUtf8(t.slice(B64_PREFIX.length)) : t);
+}
+function encodeBlockSource(data) {
+  const b = utf8ToB64(JSON.stringify(data));
+  const lines = [];
+  for (let i = 0; i < b.length; i += 110) lines.push(b.slice(i, i + 110));
+  return B64_PREFIX + "\n" + lines.join("\n");
+}
+/** Lesbare Kurzfassung für die Suche (Obsidian-Kommentar: wird in der Ansicht nicht angezeigt) */
+function summaryComment(d) {
+  let calc = null;
+  try { calc = calcRecipe(d); } catch (e) { calc = null; }
+  const L = [d.title + (d.category ? " – " + d.category + (d.subcategory ? " / " + d.subcategory : "") : "")];
+  if ((d.tags || []).length) L.push(d.tags.map((x) => "#" + x).join(" "));
+  if (d.description) L.push(d.description);
+  d.parts.forEach((p) => {
+    const rows = calc && calc.parts[p.id] ? calc.parts[p.id].rows : [];
+    const items = p.ingredients.map((i, k) => {
+      const r = rows[k];
+      const g = r && r.grams > 0 ? " " + (r.grams >= 1000 ? (r.grams / 1000).toFixed(3).replace(/\.?0+$/, "") + " kg" : Math.round(r.grams * 10) / 10 + " g") : "";
+      return (i.name || "") + g + (i.note ? " (" + i.note + ")" : "");
+    }).filter((x) => x.trim());
+    if (items.length) L.push(p.name + ": " + items.join(", "));
+  });
+  (d.params || []).forEach((x) => { if (x.label || x.value) L.push((x.label || "") + ": " + (x.value || "")); });
+  (d.steps || []).forEach((x, i) => { if (x.text) L.push((i + 1) + ". " + x.text); });
+  if (d.notes) L.push(d.notes);
+  return "%% rm-summary\n" + L.join("\n").replace(/%%/g, "%") + "\n%%";
+}
 function extractData(text) {
   const re = new RegExp(FENCE + BLOCK_LANG + "\\n([\\s\\S]*?)\\n" + FENCE);
   const m = re.exec(text);
   if (!m) return null;
-  try { return normalizeRecipe(JSON.parse(m[1])); } catch (e) { return null; }
+  try { return normalizeRecipe(parseBlockSource(m[1])); } catch (e) { return null; }
 }
 function injectBlock(text, data) {
-  const block = FENCE + BLOCK_LANG + "\n" + JSON.stringify(data, null, 1) + "\n" + FENCE;
+  const block = FENCE + BLOCK_LANG + "\n" + encodeBlockSource(data) + "\n" + FENCE + "\n\n" + summaryComment(data);
+  const t = text.replace(SUMMARY_RE, "");
   const re = new RegExp(FENCE + BLOCK_LANG + "\\n[\\s\\S]*?\\n" + FENCE);
-  if (re.test(text)) return text.replace(re, () => block);
-  return text.replace(/\s*$/, "") + "\n\n" + block + "\n";
+  if (re.test(t)) return t.replace(re, () => block).replace(/\s*$/, "\n");
+  return t.replace(/\s*$/, "") + "\n\n" + block + "\n";
 }
 
 /* ------------------------------------------------------------------ */
@@ -1275,6 +1325,7 @@ class RecipeManagerPlugin extends Plugin {
     this.addCommand({ id: "export-excel", name: tx("Rezepte als Excel exportieren …"), callback: () => new ExportModal(this.app, this, []).open() });
     this.addCommand({ id: "export-recipes", name: tx("Rezepte exportieren …"), callback: () => new ExportModal(this.app, this, []).open() });
     this.addCommand({ id: "import-recipes", name: tx("Rezepte importieren …"), callback: () => new ImportModal(this.app, this).open() });
+    this.addCommand({ id: "optimize-search", name: tx("Rezepte für die Suche optimieren"), callback: async () => { const n = await this.optimizeForSearch(); new Notice(n + tx(" Rezepte umgestellt")); } });
     this.addCommand({
       id: "create-variant", name: tx("Variante des aktuellen Rezepts erstellen"),
       checkCallback: (checking) => {
@@ -1296,7 +1347,7 @@ class RecipeManagerPlugin extends Plugin {
 
     this.registerMarkdownCodeBlockProcessor(BLOCK_LANG, (src, el, ctx) => {
       let data;
-      try { data = normalizeRecipe(JSON.parse(src)); } catch (e) { el.createEl("pre", { text: tx("Rezeptdaten ungültig: ") + e.message }); return; }
+      try { data = normalizeRecipe(parseBlockSource(src)); } catch (e) { el.createEl("pre", { text: tx("Rezeptdaten ungültig: ") + e.message }); return; }
       renderRecipeCard(el, data, this, ctx.sourcePath);
     });
 
@@ -1501,7 +1552,7 @@ class RecipeManagerPlugin extends Plugin {
     while (this.app.vault.getAbstractFileByPath(path)) path = normalizePath(dir + "/" + title + " " + n++ + ".md");
     const data = newRecipe(title, category);
     data.subcategory = sub || "";
-    const content = "---\nrm-type: recipe\ncategory: " + category + (sub ? "\nsubcategory: " + sub : "") + "\n---\n\n" + FENCE + BLOCK_LANG + "\n" + JSON.stringify(data, null, 1) + "\n" + FENCE + "\n";
+    const content = "---\nrm-type: recipe\ncategory: " + category + (sub ? "\nsubcategory: " + sub : "") + "\n---\n\n" + FENCE + BLOCK_LANG + "\n" + encodeBlockSource(data) + "\n" + FENCE + "\n\n" + summaryComment(data) + "\n";
     return await this.app.vault.create(path, content);
   }
 
@@ -1738,6 +1789,20 @@ class RecipeManagerPlugin extends Plugin {
         if (id && i.ingId !== id) { i.ingId = id; changed = true; }
       }));
       if (changed) { await this.app.vault.process(f, (t) => injectBlock(t, data)); n++; }
+    }
+    return n;
+  }
+  /** Bestehende Rezeptnotizen auf das Suchformat umstellen (Base64-Datenblock + lesbare Kurzfassung) */
+  async optimizeForSearch() {
+    let n = 0;
+    for (const f of this.recipeFiles()) {
+      try {
+        const text = await this.app.vault.read(f);
+        const data = extractData(text);
+        if (!data) continue;
+        const next = injectBlock(text, data);
+        if (next !== text) { await this.app.vault.modify(f, next); n++; }
+      } catch (e) { /* nächste Datei */ }
     }
     return n;
   }
