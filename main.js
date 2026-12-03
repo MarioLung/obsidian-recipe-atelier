@@ -437,6 +437,8 @@ const EN = {
  "Anteil der Summe in %": "Share of the total in %",
   "Statt der Summe nur eine Zutat dieses Teils verwenden": "Use one ingredient of this part instead of the total",
   "Summe des Teils": "Total of the part",
+  "Hinweis zum Stückgewicht": "Note on piece weight",
+  "Wird bei „≈ n Stück“ angezeigt, z. B. Größe M (53 bis unter 63 g).": "Shown next to “≈ n pieces”, e.g. size M (53 to under 63 g).",
   "Umbenennen nicht möglich: ": "Rename not possible: ",
   "Umbenennen nicht möglich": "Rename not possible",
   "Es gibt schon ein Rezept mit diesem Namen.": "A recipe with this name already exists.",
@@ -1734,7 +1736,7 @@ class RecipeManagerPlugin extends Plugin {
       list.push({
         file: f, id: parseInt(m["ingredient-id"], 10) || 0, name: f.basename, kategorie: g("category", "kategorie"), lieferant: g("supplier", "lieferant"),
         url: g("supplier-url", "lieferant-url"), verpackung: g("packaging", "verpackung"),
-        stueck: parseNum(g("piece-weight")), altName: String(g("alt-name") || ""), altFaktor: parseNum(g("alt-factor")), gewicht: parseNum(g("package-size", "packungsgewicht")), einheit: g("package-unit", "packungseinheit") || "kg",
+        stueck: parseNum(g("piece-weight")), stueckNote: String(g("piece-note") || ""), altName: String(g("alt-name") || ""), altFaktor: parseNum(g("alt-factor")), gewicht: parseNum(g("package-size", "packungsgewicht")), einheit: g("package-unit", "packungseinheit") || "kg",
         preis: parseNum(g("price", "preis")), artikel: g("article-number", "artikelnr"), allergene: g("allergens", "allergene"), notiz: g("notes", "notiz"),
       });
     }
@@ -1754,7 +1756,7 @@ class RecipeManagerPlugin extends Plugin {
     this.ingredients().forEach((i) => {
       const alt = i.altName && i.altFaktor > 0;
       if (!(i.stueck > 0) && !alt) return;
-      const v = { pw: i.stueck || 0, altName: alt ? i.altName : "", altFaktor: alt ? i.altFaktor : 0 };
+      const v = { pw: i.stueck || 0, pwNote: i.stueckNote || "", altName: alt ? i.altName : "", altFaktor: alt ? i.altFaktor : 0 };
       m.set(i.name.trim().toLowerCase(), v);
       if (i.id) m.set("#" + i.id, v);
     });
@@ -1884,7 +1886,7 @@ class RecipeManagerPlugin extends Plugin {
       const set = (k, val) => { if (val === "" || val == null || val === 0) delete fm[k]; else fm[k] = val; };
       ["kategorie", "lieferant", "lieferant-url", "verpackung", "packungsgewicht", "packungseinheit", "preis", "artikelnr", "allergene", "notiz"].forEach((k) => delete fm[k]);
       set("category", v.kategorie); set("supplier", v.lieferant); set("supplier-url", v.url);
-      set("packaging", v.verpackung); set("piece-weight", v.stueck); set("alt-name", v.altName); set("alt-factor", v.altFaktor); set("package-size", v.gewicht); set("package-unit", v.einheit);
+      set("packaging", v.verpackung); set("piece-weight", v.stueck); set("piece-note", v.stueckNote); set("alt-name", v.altName); set("alt-factor", v.altFaktor); set("package-size", v.gewicht); set("package-unit", v.einheit);
       set("price", v.preis); set("article-number", v.artikel); set("allergens", v.allergene); set("notes", v.notiz);
     });
     return file;
@@ -2035,7 +2037,7 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       const cv = cv0 ? Object.assign({}, cv0, own ? { pw: own } : {}) : own ? { pw: own, altName: "", altFaktor: 0 } : null;
       if (!cv || !(row.grams > 0)) return "";
       const out = [];
-      if (cv.pw > 0) { const n = row.grams / cv.pw; out.push(n < 0.5 ? "< 1 " + tx("Stück") : "≈ " + Math.round(n) + " " + tx("Stück")); } /* Stückware nur in ganzen Zahlen */
+      if (cv.pw > 0) { const n = row.grams / cv.pw; out.push((n < 0.5 ? "< 1 " + tx("Stück") : "≈ " + Math.round(n) + " " + tx("Stück")) + (cv.pwNote && !own ? " (" + cv.pwNote + ")" : "")); } /* Stückware nur in ganzen Zahlen */
       if (cv.altName) out.push("≈ " + plugin.weightText(row.grams * cv.altFaktor) + " " + cv.altName);
       return out.join(" · ");
     };
@@ -2685,7 +2687,7 @@ class IngredientModal extends Modal {
     const v = {
       name: e ? e.name : "", kategorie: e ? e.kategorie : "", lieferant: e ? e.lieferant : "", url: e ? e.url : "",
       verpackung: e ? e.verpackung : "", gewicht: e ? e.gewicht : 0, einheit: e ? e.einheit : "kg",
-      stueck: e ? e.stueck : 0, altName: e ? e.altName || "" : "", altFaktor: e ? e.altFaktor || 0 : 0, preis: e ? e.preis : 0, artikel: e ? e.artikel : "", allergene: e ? e.allergene : "", notiz: e ? e.notiz : "",
+      stueck: e ? e.stueck : 0, stueckNote: e ? e.stueckNote || "" : "", altName: e ? e.altName || "" : "", altFaktor: e ? e.altFaktor || 0 : 0, preis: e ? e.preis : 0, artikel: e ? e.artikel : "", allergene: e ? e.allergene : "", notiz: e ? e.notiz : "",
     };
     const c = this.contentEl;
     const txt = (name, key, ph, desc) => new Setting(c).setName(name).setDesc(desc || "").addText((t) => { t.setPlaceholder(ph || "").setValue(String(v[key] || "")); t.onChange((x) => (v[key] = x)); });
@@ -2711,6 +2713,8 @@ class IngredientModal extends Modal {
     new Setting(c).setName(tx("Preis pro Verpackung")).setDesc(tx("in ") + this.plugin.settings.currency).addText((t) => { t.setPlaceholder("0,00").setValue(v.preis ? String(v.preis).replace(".", ",") : ""); t.inputEl.addClass("rm-w90"); t.onChange((x) => (v.preis = parseNum(x))); });
     new Setting(c).setName(tx("Gewicht pro Stück (g)")).setDesc(tx("Zum Umrechnen von Stück in Gramm, z. B. Ei ≈ 55 g. Nötig, wenn der Preis pro Stück gilt, das Rezept aber in kg/g rechnet."))
       .addText((t) => { t.setPlaceholder("55").setValue(v.stueck ? String(v.stueck).replace(".", ",") : ""); t.inputEl.addClass("rm-w90"); t.onChange((x) => (v.stueck = parseNum(x))); });
+    new Setting(c).setName(tx("Hinweis zum Stückgewicht")).setDesc(tx("Wird bei „≈ n Stück“ angezeigt, z. B. Größe M (53 bis unter 63 g)."))
+      .addText((t) => { t.setPlaceholder("Größe M").setValue(v.stueckNote || ""); t.onChange((x) => (v.stueckNote = x.trim())); });
     new Setting(c).setName(tx("Entspricht auch (anderer Rohstoff)")).setDesc(tx("Zeigt im Rezept die Menge in einem anderen Rohstoff, z. B. Hefe Frisch → Hefe Trocken."))
       .addText((t) => { t.setPlaceholder("Hefe Trocken").setValue(v.altName || ""); t.onChange((x) => (v.altName = x.trim())); });
     new Setting(c).setName(tx("Umrechnungsfaktor")).setDesc(tx("1 g dieses Rohstoffs entspricht … g des anderen, z. B. 0,333 (ein Drittel)."))
