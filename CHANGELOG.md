@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+- Areas and subareas (editable in the settings) with sub-folders, plus tags with suggestions; the dashboard filters by area, subarea and tag.
+- Tray sizes and pans: choose from a list (editable, with a factor); changing the size rescales all amounts.
+- Press count (pieces per press) next to piece weight and piece count.
+- Goal seek: pick a quantity (total weight, pieces, trays, part total or any ingredient), enter the target value and the whole recipe is rescaled.
+- Excel export (.xlsx) with live formulas: factor / desired value, percent and amount mode, linked parts, filling per piece, costs, table of contents with areas, subareas and tags. Works on desktop and mobile (no external library).
+- Existing "categories" are migrated to areas automatically.
+
 ## 1.2.0
 - Fixed ingredient numbers: every ingredient gets a permanent number (`ingredient-id`). Recipes are linked to it, so renaming an ingredient updates all recipes; export/import maps ingredients by number (collisions get a new number).
 - Costs update automatically in the recipe view, editor and dashboard when an ingredient changes (price, package, name …).

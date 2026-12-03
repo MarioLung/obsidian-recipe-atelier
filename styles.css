@@ -191,3 +191,10 @@ body.is-mobile .rm-edit-table input[type="text"] { height: 36px; }
 .rm-card .rm-table { table-layout: auto; }
 
 .rm-w140 { width: 140px; }
+
+/* Bereiche / Filter / Zielwert */
+.rm-filter-sub { margin-top: -6px; padding-left: 10px; }
+.rm-filter-tags { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; }
+.rm-goal { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--background-modifier-border); }
+.rm-goal-sel { max-width: 420px; }
+.rm-goal-cur { white-space: nowrap; }

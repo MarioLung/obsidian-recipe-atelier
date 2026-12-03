@@ -35,6 +35,9 @@ Recipes are normal notes in your vault, ingredients are normal notes with proper
 - Ingredient database: category, supplier **with website link**, packaging unit, package weight, price per package, article number, allergens.
 - **Fixed ingredient numbers:** renaming an ingredient updates all recipes; export/import keeps the links.
 - **Piece weight** for converting pieces to grams (e.g. eggs), package units incl. m³.
+- **Areas, subareas and tags:** organise recipes (e.g. Bread & rolls › Sourdough), filter the dashboard by area, subarea and tag; all lists are editable.
+- **Tray sizes and pans** with a factor: switching the size rescales the recipe. **Press count** and **goal seek** (set a target for any quantity, the recipe is rescaled).
+- **Excel export with formulas:** one sheet per recipe (factor or desired value, percent and amount mode, linked parts, costs) plus a table of contents.
 - **Where used:** see in how many recipes an ingredient is used, sort by usage, and jump from an ingredient to its recipes.
 - Price per kg / piece is calculated; recipes show **material cost** per recipe, per piece, per portion and per tray.
 

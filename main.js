@@ -275,7 +275,7 @@ const EN = {
  "Skaliert auch die Portionenzahl (z. B. 2 Portionen → ×3 = 6 Portionen).": "Also scales the number of portions (e.g. 2 portions → ×3 = 6 portions).",
  "Bezeichnung": "Label",
  "Wert (z. B. 230 °C, 35 Min.)": "Value (e.g. 230 °C, 35 min)",
- "Parameter": "Parameter",
+ "Parameter": "Parameters",
  "Standard-Backparameter einfügen": "Insert standard baking parameters",
  "Arbeitsschritt beschreiben …": "Describe the step…",
  "Schritt löschen": "Delete step",
@@ -347,7 +347,92 @@ const EN = {
  "Fertig": "Done",
  "Gewicht pro Stück (g)": "Weight per piece (g)",
  "Zum Umrechnen von Stück in Gramm, z. B. Ei ≈ 55 g. Nötig, wenn der Preis pro Stück gilt, das Rezept aber in kg/g rechnet.": "Used to convert pieces to grams, e.g. egg ≈ 55 g. Needed when the price is per piece but the recipe uses kg/g.",
- "Preis vorhanden, aber nicht umrechenbar – beim Rohstoff „Gewicht pro Stück“ bzw. die passende Einheit eintragen": "Price available but cannot be converted – enter “Weight per piece” or a matching unit on the ingredient"
+ "Preis vorhanden, aber nicht umrechenbar – beim Rohstoff „Gewicht pro Stück“ bzw. die passende Einheit eintragen": "Price available but cannot be converted – enter “Weight per piece” or a matching unit on the ingredient",
+ "Brot": "Bread",
+ "Kleingebäck & Semmeln": "Rolls & small pastries",
+ "Sauerteig & Vorteige": "Sourdough & preferments",
+ "Zöpfe & Hefegebäck": "Braids & yeast pastries",
+ "Suppen": "Soups",
+ "Hauptspeisen": "Main dishes",
+ "Beilagen": "Side dishes",
+ "Saucen": "Sauces",
+ "Hefeteig": "Yeast dough",
+ "Plunder & Strudel": "Laminated dough & strudel",
+ "Mürb- & Brandteig": "Short crust & choux",
+ "Kuchen & Blechkuchen": "Cakes & tray bakes",
+ "Rouladen & Massen": "Rolls & batters",
+ "Füllungen & Cremen": "Fillings & creams",
+ "Weihnachtsgebäck": "Christmas pastry",
+ "Rahmen": "Frame",
+ "Kastenform": "Loaf pan",
+ "Gugelhupfform": "Bundt pan",
+ "Wähenform": "Tart pan",
+ "Bereich": "Area",
+ "Unterbereich": "Subarea",
+ "Tag": "Tag",
+ "Unterordner je Unterbereich": "Sub-folders per subarea",
+ "Legt Rezepte in Bereich/Unterbereich-Ordnern ab (sonst nur Bereich).": "Stores recipes in area/subarea folders (otherwise area only).",
+ "Bereiche und Unterbereiche": "Areas and subareas",
+ "Eine Zeile je Bereich: „Bereich: Unterbereich 1, Unterbereich 2“.": "One line per area: “Area: subarea 1, subarea 2”.",
+ "Tag-Vorschläge": "Tag suggestions",
+ "Komma getrennt. Zusätzlich werden alle bereits verwendeten Tags vorgeschlagen.": "Comma separated. All tags already in use are suggested as well.",
+ "Blechgrößen und Formen": "Tray sizes and pans",
+ "Eine Zeile je Größe: „Name | Faktor“. Der Faktor rechnet beim Wechsel der Größe die Mengen um (60 x 40 cm = 1).": "One line per size: “Name | factor”. The factor rescales amounts when you change the size (60 x 40 cm = 1).",
+ "Blechgröße / Form – beim Wechseln werden die Mengen umgerechnet": "Tray size / pan – amounts are rescaled when you change it",
+ "Mengen umgerechnet ×": "Amounts rescaled ×",
+ "Stück pro Preß – optional": "Pieces per press – optional",
+ "Preßzahl – änderbar, skaliert alle Mengen": "Press count – editable, scales all amounts",
+ "Preß (à ": "Press (of ",
+ " Stk.)": " pcs.)",
+ "Zielwert (Zielwertsuche)": "Target value (goal seek)",
+ "Wähle eine Größe und den gewünschten Wert – alle Mengen werden so umgerechnet, dass der Wert erreicht wird.": "Choose a quantity and the value you want – all amounts are rescaled so that it is reached.",
+ "Gesamtgewicht (Rezeptgewicht)": "Total weight (recipe weight)",
+ "Stückzahl": "Number of pieces",
+ "Anzahl Bleche": "Number of trays",
+ "Summe: ": "Total: ",
+ "Zielwert": "Target value",
+ "aktuell: ": "current: ",
+ "Auf Zielwert umrechnen": "Scale to target value",
+ "Bitte einen Zielwert > 0 eingeben.": "Please enter a target value > 0.",
+ "Format": "Format",
+ "Plugin-Datei zum Wiederimportieren oder Excel-Mappe mit Formeln (Faktor, Zielwert, Kosten).": "Plugin file for re-importing, or an Excel workbook with formulas (factor, target value, costs).",
+ "Plugin-Datei (.rmbundle.json)": "Plugin file (.rmbundle.json)",
+ "Excel (.xlsx) mit Formeln": "Excel (.xlsx) with formulas",
+ " Rezepte als Excel exportiert": " recipes exported to Excel",
+ "← Inhaltsverzeichnis": "← Table of contents",
+ "Faktor (1 = Rezept wie gespeichert)": "Factor (1 = recipe as saved)",
+ "Wunschwert: ": "Desired value: ",
+ "leer lassen = Faktor oben verwenden – oder hier den gewünschten Wert eintragen (Zielwert)": "leave empty = use the factor above – or enter the desired value here (target value)",
+ "Wirksamer Faktor": "Effective factor",
+ "Gespeicherter Wert: ": "Saved value: ",
+ "Gesamtgewicht (kg)": "Total weight (kg)",
+ "Alternative zu ": "Alternative to ",
+ "nicht im Rezeptgewicht": "not in recipe weight",
+ "Basismenge": "Base amount",
+ "Gramm": "Grams",
+ "Preis € / kg bzw. Stk.": "Price € / kg or pc.",
+ "Kosten €": "Cost €",
+ "Bezugsmenge (= 100 %)": "Reference amount (= 100 %)",
+ "Zielmenge = Gramm je Stück × Stückzahl": "Target amount = grams per piece × pieces",
+ "Rezeptgewicht (Summe der eingerechneten Teile)": "Recipe weight (sum of counted parts)",
+ "Stückgewicht / Teigeinlage (g)": "Piece weight / dough weight (g)",
+ "Stückzahl ca.": "Pieces approx.",
+ "Stück pro Preß": "Pieces per press",
+ "Preßzahl ca.": "Press count approx.",
+ "Backverlust (%)": "Baking loss (%)",
+ "Gebäckgewicht je Stück (g)": "Baked weight per piece (g)",
+ "Materialkosten (erste Alternative)": "Material cost (first alternative)",
+ "Kosten pro Stück": "Cost per piece",
+ "Kosten pro Blech": "Cost per tray",
+ "Kosten pro Portion": "Cost per portion",
+ "Zielwertsuche in Excel: Daten → Was-wäre-wenn-Analyse → Zielwertsuche – Zielzelle: Stückzahl bzw. Rezeptgewicht, veränderbare Zelle: B4. Einfacher: Wunschwert in B5 eintragen.": "Goal seek in Excel: Data → What-If Analysis → Goal Seek – set cell: pieces or recipe weight, changing cell: B4. Easier: enter the desired value in B5.",
+ "Inhaltsverzeichnis": "Table of contents",
+ "Rezeptmappe": "Recipe folder",
+ " Rezepte · exportiert ": " recipes · exported ",
+ "Tags": "Tags",
+ "Rezeptgewicht (kg)": "Recipe weight (kg)",
+ "Materialkosten €": "Material cost €",
+ "Rezepte als Excel exportieren …": "Export recipes to Excel…"
 };
 /** Schlüssel sind die deutschen Texte; bei Englisch wird übersetzt. */
 const tx = (k) => (LANG === "de" ? k : EN[k] !== undefined ? EN[k] : k);
@@ -367,7 +452,10 @@ function defaultSettings() {
     imageFolder: tx("Rezepte/Bilder"),
     weightUnit: "kg",
     currency: "€",
-    categories: [tx("Backen"), tx("Kochen"), tx("Konditorei")],
+    areas: defaultAreas(),
+    tagList: [],
+    trays: defaultTrays(),
+    subFolders: true,
     showCost: true,
   };
 }
@@ -375,6 +463,38 @@ const packagingChoices = () => [
   "Sack", "Karton", "Kiste", "Eimer", "Kanister", "Fass", "Flasche", "Packung", "Beutel", "Dose", "Glas", "Tube", "Becher",
   "Tray", "Palette", "Block", "Würfel", "Stange", "Tetra Pak", "Bag-in-Box",
 ].map((x) => tx(x));
+function defaultAreas() {
+  return [
+    { name: tx("Backen"), subs: [tx("Brot"), tx("Kleingebäck & Semmeln"), tx("Sauerteig & Vorteige"), tx("Zöpfe & Hefegebäck")] },
+    { name: tx("Kochen"), subs: [tx("Suppen"), tx("Hauptspeisen"), tx("Beilagen"), tx("Saucen")] },
+    { name: tx("Konditorei"), subs: [tx("Hefeteig"), tx("Plunder & Strudel"), tx("Mürb- & Brandteig"), tx("Kuchen & Blechkuchen"), tx("Rouladen & Massen"), tx("Füllungen & Cremen"), tx("Weihnachtsgebäck")] },
+  ];
+}
+function defaultTrays() {
+  const b = tx("Blech") + " ";
+  return [
+    { name: b + "60 x 40 cm", factor: 1 }, { name: b + "76 x 48 cm", factor: 1.52 }, { name: b + "75 x 47 cm", factor: 1.47 },
+    { name: b + "40 x 30 cm", factor: 0.5 }, { name: tx("Rahmen") + " 20 x 60 cm", factor: 0.5 },
+    { name: tx("Kastenform") + " 26 x 11 cm", factor: 1 }, { name: tx("Gugelhupfform"), factor: 1 }, { name: tx("Wähenform"), factor: 1 },
+  ];
+}
+/** Texte ↔ Einstellungen (ein Eintrag pro Zeile) */
+function areasToText(areas) { return areas.map((a) => a.name + (a.subs && a.subs.length ? ": " + a.subs.join(", ") : "")).join("\n"); }
+function textToAreas(t) {
+  return String(t || "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+    const i = l.indexOf(":");
+    const name = (i < 0 ? l : l.slice(0, i)).trim();
+    const subs = i < 0 ? [] : l.slice(i + 1).split(",").map((x) => x.trim()).filter(Boolean);
+    return { name, subs };
+  }).filter((a) => a.name);
+}
+function traysToText(trays) { return trays.map((t) => t.name + " | " + String(t.factor).replace(".", ",")).join("\n"); }
+function textToTrays(t) {
+  return String(t || "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+    const p = l.split("|");
+    return { name: p[0].trim(), factor: p[1] ? parseNum(p[1]) || 1 : 1 };
+  }).filter((x) => x.name);
+}
 const unitChoices = () => ["g", "kg", "ml", "l", "m³", tx("Stk."), tx("EL"), tx("TL"), tx("Msp."), tx("Prise"), tx("Becher"), tx("Pkg."), tx("Bund"), tx("Zehe")];
 const packUnits = () => ["g", "kg", "ml", "l", "m³", tx("Stk.")];
 const paramSuggestions = () => [
@@ -384,9 +504,9 @@ const paramSuggestions = () => [
 /** Kategorie-Art unabhängig von der Sprache */
 function catKind(c) {
   c = String(c || "").toLowerCase();
-  if (["backen", "baking", "bakery", "bread"].includes(c)) return "bake";
-  if (["kochen", "cooking", "kitchen"].includes(c)) return "cook";
-  if (["konditorei", "pastry", "confectionery"].includes(c)) return "pastry";
+  if (["backen", "baking", "bakery", "bread"].includes(c) || /brot|gebäck/.test(c) && !/fein/.test(c)) return "bake";
+  if (["kochen", "cooking", "kitchen"].includes(c) || /pikant|suppe/.test(c)) return "cook";
+  if (["konditorei", "pastry", "confectionery"].includes(c) || /fein|füllung|creme|sonstig/.test(c)) return "pastry";
   return "";
 }
 
@@ -421,9 +541,9 @@ function safeName(s) {
   return String(s || "").replace(/[\\/:*?"<>|#^\[\]]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-function downloadText(name, text) {
+function downloadText(name, text, type) {
   try {
-    const blob = new Blob([text], { type: "application/json" });
+    const blob = new Blob([text], { type: type || "application/json" });
     const url = URL.createObjectURL(blob);
     const a = activeDocument.createElement("a");
     a.href = url; a.download = name;
@@ -465,7 +585,7 @@ function newPart(name, mode) {
 }
 function newRecipe(title, category) {
   const r = {
-    v: 1, title: title || tx("Neues Rezept"), category: category || tx("Backen"), description: "", tags: [],
+    v: 1, title: title || tx("Neues Rezept"), category: category || tx("Backen"), subcategory: "", description: "", tags: [],
     yield: { mode: catKind(category) === "cook" ? "portions" : "pieces", pieceWeight: 0, portions: catKind(category) === "cook" ? 4 : 0, bakeLoss: 0 },
     totalLabel: "", parts: [], params: [], steps: [], photo: "", notes: "",
   };
@@ -566,7 +686,7 @@ function calcRecipe(r) {
   return res;
 }
 
-function scaleRecipe(r, f) {
+function scaleRecipe(r, f, keepYield) {
   if (!(f > 0) || !isFinite(f)) return;
   r.parts.forEach((p) => {
     if (p.mode === "percent") {
@@ -576,7 +696,7 @@ function scaleRecipe(r, f) {
       if (p.baseRef === "free") p.baseAmount = (p.baseAmount || 0) * f;
     }
   });
-  if (r.yield && r.yield.portions) r.yield.portions = r.yield.portions * f;
+  if (!keepYield && r.yield && r.yield.portions) r.yield.portions = r.yield.portions * f;
 }
 
 function setTotalWeight(r, targetG) {
@@ -701,6 +821,313 @@ function injectBlock(text, data) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Excel-Export (.xlsx) mit Formeln – ohne externe Bibliothek          */
+/* ------------------------------------------------------------------ */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(buf) { let c = 0xffffffff; for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+/** ZIP ohne Kompression (STORE) */
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  const u16 = (v) => new Uint8Array([v & 255, (v >> 8) & 255]);
+  const u32 = (v) => new Uint8Array([v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255]);
+  const cat = (...a) => { let n = 0; a.forEach((x) => (n += x.length)); const o = new Uint8Array(n); let p = 0; a.forEach((x) => { o.set(x, p); p += x.length; }); return o; };
+  files.forEach((f) => {
+    const name = enc.encode(f.name), data = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+    const crc = crc32(data);
+    const dosTime = 0, dosDate = (46 << 9) | (1 << 5) | 1;
+    const local = cat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(dosTime), u16(dosDate), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0), name, data);
+    central.push(cat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(dosTime), u16(dosDate), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset), name));
+    parts.push(local); offset += local.length;
+  });
+  const cd = cat(...central);
+  return cat(...parts, cd, u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cd.length), u32(offset), u16(0));
+}
+const xmlEsc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+function colName(n) { let s = ""; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+const addr = (r, c, abs) => (abs ? "$" + colName(c) + "$" + r : colName(c) + r);
+/* Zellformate (Index in cellXfs) */
+const XS = { def: 0, bold: 1, title: 2, input: 3, num3: 4, pct: 5, head: 6, note: 7, sum: 8, inText: 9, link: 10, num1: 11, money: 12, wrap: 13, sumMoney: 14, inPct: 15 };
+const XLSX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="4"><numFmt numFmtId="164" formatCode="0.000"/><numFmt numFmtId="165" formatCode="0.0##"/><numFmt numFmtId="166" formatCode="0.0"/><numFmt numFmtId="167" formatCode="#,##0.00##\\ &quot;€&quot;"/></numFmts>
+<fonts count="6"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF666666"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF1F3864"/><name val="Calibri"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E2F3"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color auto="1"/></bottom><diagonal/></border><border><left/><right/><top style="thin"><color auto="1"/></top><bottom style="double"><color auto="1"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="16">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="165" fontId="0" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1"/>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="0" fontId="5" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="164" fontId="1" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>
+<xf numFmtId="167" fontId="1" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>
+<xf numFmtId="165" fontId="0" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1"/>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+class XSheet {
+  constructor(name) { this.name = name; this.cells = new Map(); this.links = []; this.widths = {}; }
+  set(r, c, o) { this.cells.set(r + ":" + c, Object.assign({ r, c }, o)); }
+  text(r, c, v, s) { if (v !== "" && v != null) this.set(r, c, { v: String(v), t: "s", s: s || 0 }); }
+  num(r, c, v, s) { this.set(r, c, { v, t: "n", s: s || 0 }); }
+  f(r, c, formula, v, s) { this.set(r, c, { f: formula, v, t: typeof v === "string" ? "str" : "n", s: s || 0 }); }
+  link(r, c, label, target, s) { this.set(r, c, { v: label, t: "s", s: s || XS.link }); this.links.push({ ref: addr(r, c), location: "'" + String(target).replace(/'/g, "''") + "'!A1", label }); }
+  xml() {
+    const rows = new Map();
+    this.cells.forEach((cell) => { if (!rows.has(cell.r)) rows.set(cell.r, []); rows.get(cell.r).push(cell); });
+    let sd = "";
+    Array.from(rows.keys()).sort((a, b) => a - b).forEach((r) => {
+      sd += '<row r="' + r + '">';
+      rows.get(r).sort((a, b) => a.c - b.c).forEach((cell) => {
+        const ref = addr(cell.r, cell.c), st = cell.s ? ' s="' + cell.s + '"' : "";
+        if (cell.f != null) {
+          const isStr = cell.t === "str";
+          const val = cell.v == null || cell.v === "" || (typeof cell.v === "number" && !isFinite(cell.v)) ? (isStr ? "" : null) : cell.v;
+          sd += '<c r="' + ref + '"' + st + (isStr ? ' t="str"' : "") + "><f>" + xmlEsc(cell.f) + "</f>" + (val === null ? "" : "<v>" + xmlEsc(val) + "</v>") + "</c>";
+        } else if (cell.t === "s") {
+          sd += '<c r="' + ref + '"' + st + ' t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(cell.v) + "</t></is></c>";
+        } else if (cell.v === "" || cell.v == null) {
+          sd += '<c r="' + ref + '"' + st + "/>";
+        } else {
+          sd += '<c r="' + ref + '"' + st + "><v>" + (typeof cell.v === "number" ? (isFinite(cell.v) ? cell.v : 0) : xmlEsc(cell.v)) + "</v></c>";
+        }
+      });
+      sd += "</row>";
+    });
+    const cols = Object.keys(this.widths).sort((a, b) => a - b).map((c) => '<col min="' + c + '" max="' + c + '" width="' + this.widths[c] + '" customWidth="1"/>').join("");
+    const links = this.links.length ? "<hyperlinks>" + this.links.map((l) => '<hyperlink ref="' + l.ref + '" location="' + xmlEsc(l.location) + '" display="' + xmlEsc(l.label) + '"/>').join("") + "</hyperlinks>" : "";
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>' + (cols ? "<cols>" + cols + "</cols>" : "") + "<sheetData>" + sd + "</sheetData>" + links + '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>';
+  }
+}
+function xlsxSheetName(name, used) {
+  let n = String(name || "Rezept").replace(/[\[\]:*?\/\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 31) || "Rezept";
+  let base = n, i = 2;
+  while (used.has(n.toLowerCase())) { const suf = " (" + i++ + ")"; n = base.slice(0, 31 - suf.length) + suf; }
+  used.add(n.toLowerCase());
+  return n;
+}
+
+/** Ein Rezeptblatt mit lebendigen Formeln. Rückgabe: Adressen für das Inhaltsverzeichnis */
+function buildRecipeSheet(sh, plugin, data, idx, tocName) {
+  const calc = calcRecipe(data);
+  recipeCost(data, calc, idx, {}); /* Zeilenkosten für alle Teile (auch nicht gewählte Alternativen) */
+  const skip = altSkipIds(data, {});
+  const wu = plugin.settings.weightUnit === "g" ? "g" : "kg", wuf = wu === "kg" ? 1000 : 1;
+  const y = data.yield || {};
+  sh.widths = { 1: 34, 2: 13, 3: 9, 4: 11, 5: 13, 6: 28, 7: 11, 8: 13, 9: 12 };
+  sh.text(1, 1, data.title, XS.title);
+  sh.link(1, 7, tx("← Inhaltsverzeichnis"), tocName);
+  const meta = [data.category, data.subcategory].filter(Boolean).join(" › ") + ((data.tags || []).length ? "   #" + data.tags.join(" #") : "");
+  if (meta) sh.text(2, 1, meta, XS.note);
+  if (data.description) sh.text(3, 1, data.description, XS.note);
+  /* Steuerzellen: Faktor, Wunschwert */
+  let mode = "weight", basis = calc.total / 1000, label = tx("Gesamtgewicht (kg)");
+  if (y.mode === "pieces" && calc.pieces > 0) { mode = "pieces"; basis = calc.pieces; label = tx("Stückzahl"); }
+  else if (y.mode === "trays" && y.portions > 0) { mode = "trays"; basis = y.portions; label = tx("Anzahl Bleche"); }
+  else if (y.mode === "portions" && y.portions > 0) { mode = "portions"; basis = y.portions; label = tx("Portionen"); }
+  sh.text(4, 1, tx("Faktor (1 = Rezept wie gespeichert)"), XS.bold); sh.num(4, 2, 1, XS.input);
+  sh.text(5, 1, tx("Wunschwert: ") + label, XS.bold); sh.set(5, 2, { v: "", t: "n", s: XS.input });
+  sh.text(5, 3, tx("leer lassen = Faktor oben verwenden – oder hier den gewünschten Wert eintragen (Zielwert)"), XS.note);
+  sh.text(6, 1, tx("Wirksamer Faktor"), XS.bold); sh.f(6, 2, "IF(AND(ISNUMBER(B5),B5>0,B7>0),B5/B7,B4)", 1, XS.num3);
+  sh.text(7, 1, tx("Gespeicherter Wert: ") + label, XS.note); sh.num(7, 2, basis, XS.num3);
+  const FAC = "$B$6";
+  /* Layout vorab berechnen (für Verweise zwischen Teilen) */
+  let r = 9;
+  const L = {};
+  data.parts.forEach((p) => {
+    const pc = calc.parts[p.id];
+    const pct = p.mode === "percent";
+    const perPiece = !p.inTotal && p.perPiece > 0 && y.mode === "pieces" && y.pieceWeight > 0;
+    const o = { head: r, col: r + 1 };
+    let cur = r + 2;
+    if (pct && !perPiece && (p.baseRef === "free" || p.baseRef === "part")) { o.bezug = cur++; }
+    if (perPiece) { o.target = cur++; }
+    o.first = cur; o.last = cur + p.ingredients.length - 1; cur += p.ingredients.length;
+    o.total = cur; o.perPiece = perPiece; o.pct = pct;
+    L[p.id] = o; r = cur + 2;
+  });
+  const Y0 = r; /* Rezeptgewicht-Zeile */
+  const pwRow = Y0 + 1, stkRow = Y0 + 2;
+  const STK = "$B$" + stkRow;
+  const baseIng = (p) => { const i = p.ingredients.findIndex((x) => x.base); return i >= 0 ? i : 0; };
+  const costCells = [];
+  data.parts.forEach((p) => {
+    const pc = calc.parts[p.id], o = L[p.id], pct = o.pct;
+    const head = p.name + (p.altGroup ? "  [" + tx("Alternative zu ") + p.altGroup + "]" : "") + (!p.inTotal ? "  (" + tx("nicht im Rezeptgewicht") + ")" : "") + (p.perPiece > 0 && !p.inTotal ? "  – " + fmt(p.perPiece, 1) + tx(" g pro Stück") : "");
+    sh.text(o.head, 1, head, XS.bold);
+    ["Zutat", "Menge", "Einheit", "Anteil %", "Basismenge", "Notiz", "Gramm", "Preis € / kg bzw. Stk.", "Kosten €"].forEach((h, i) => sh.text(o.col, i + 1, tx(h), XS.head));
+    const uf = pct ? wuf : 1;
+    let baseCell = null, baseG = null;
+    if (pct && !o.perPiece) {
+      const bi = baseIng(p);
+      if (p.baseRef === "ingredient") baseCell = "$B$" + (o.first + bi);
+      else if (o.bezug) {
+        baseCell = "$B$" + o.bezug;
+        sh.text(o.bezug, 1, tx("Bezugsmenge (= 100 %)"), XS.bold); sh.text(o.bezug, 3, wu); sh.num(o.bezug, 4, 100, XS.pct);
+        if (p.baseRef === "free") { sh.num(o.bezug, 5, pc.base / wuf, XS.input); sh.f(o.bezug, 2, "E" + o.bezug + "*" + FAC, pc.base / wuf, XS.num3); }
+        else {
+          const q = data.parts.find((x) => x.id === p.basePartId), lo = q && L[q.id];
+          if (lo) sh.f(o.bezug, 2, "B" + lo.total + "*1000/" + wuf, (calc.parts[q.id].total) / wuf, XS.num3); else sh.num(o.bezug, 2, pc.base / wuf, XS.num3);
+        }
+      }
+    }
+    if (o.target) {
+      sh.text(o.target, 1, tx("Zielmenge = Gramm je Stück × Stückzahl"), XS.bold); sh.text(o.target, 3, wu);
+      sh.f(o.target, 2, p.perPiece + "*" + STK + "/" + wuf, pc.total / wuf, XS.num3);
+    }
+    pc.rows.forEach((row, i) => {
+      const rr = o.first + i, ing = row.ing;
+      sh.text(rr, 1, ing.name);
+      const unit = pct ? wu : ing.unit;
+      sh.text(rr, 3, unit);
+      if (ing.note) sh.text(rr, 6, ing.note);
+      const gf = unitInfo(unit).f;
+      const linked = ing.refPart && L[ing.refPart];
+      const q = linked ? data.parts.find((x) => x.id === ing.refPart) : null;
+      const baseStored = pct ? (row.grams || 0) / wuf : row.amount;
+      if (linked) {
+        sh.f(rr, 2, "B" + linked.total + "*1000/" + (gf || 1), (calc.parts[q.id].total) / (gf || 1), XS.num3);
+        sh.text(rr, 6, "⛓ " + q.name, XS.note);
+      } else if (pct && o.perPiece) {
+        sh.num(rr, 4, row.percent || 0, XS.inPct);
+        sh.f(rr, 2, "$B$" + o.target + "*D" + rr + "/SUM($D$" + o.first + ":$D$" + o.last + ")", (row.grams || 0) / wuf, XS.num3);
+      } else if (pct) {
+        const isBase = p.baseRef === "ingredient" && i === baseIng(p);
+        if (isBase) { sh.num(rr, 4, 100, XS.pct); sh.num(rr, 5, pc.base / wuf, XS.input); sh.f(rr, 2, "E" + rr + "*" + FAC, pc.base / wuf, XS.num3); }
+        else { sh.num(rr, 4, row.percent || 0, XS.inPct); sh.f(rr, 2, baseCell + "/100*D" + rr, (row.grams || 0) / wuf, XS.num3); }
+      } else {
+        sh.num(rr, 5, baseStored, XS.input);
+        sh.f(rr, 2, "E" + rr + "*" + FAC, baseStored, XS.num3);
+      }
+      /* Gramm-Hilfsspalte */
+      if (gf) sh.f(rr, 7, "B" + rr + "*" + gf, row.grams || 0, XS.num1);
+      /* Anteil im Mengenmodus / bei verknüpften Zeilen berechnen */
+      if ((!pct || linked) && gf) {
+        let den = null, dv = 0;
+        if (p.baseRef === "total" || !p.baseRef) { den = "(B" + o.total + "*1000)"; dv = pc.total; }
+        else if (p.baseRef === "ingredient") { den = "$G$" + (o.first + baseIng(p)); dv = pc.rows[baseIng(p)] ? pc.rows[baseIng(p)].grams : 0; }
+        else if (p.baseRef === "free") { den = "(" + pc.base + "*" + FAC + ")"; dv = pc.base; }
+        else if (p.baseRef === "part") { const qq = data.parts.find((x) => x.id === p.basePartId), lq = qq && L[qq.id]; den = lq ? "(B" + lq.total + "*1000)" : null; dv = qq ? calc.parts[qq.id].total : 0; }
+        if (den) sh.f(rr, 4, "IF(" + den + ">0,G" + rr + "/" + den + "*100,0)", dv > 0 ? ((row.grams || 0) / dv) * 100 : 0, XS.pct);
+      }
+      /* Preis und Kosten */
+      const name = String(ing.name || "").trim().toLowerCase();
+      const info = ing.refPart ? null : (ing.ingId && idx.get("#" + ing.ingId)) || (name && idx.get(name)) || null;
+      if (info) {
+        let H = null, formula = null;
+        if (row.grams != null) {
+          H = info.kind === "mass" ? info.perUnit * 1000 : info.pieceWeight > 0 ? (info.perUnit / info.pieceWeight) * 1000 : null;
+          if (H != null) formula = "G" + rr + "/1000*H" + rr;
+        } else {
+          H = info.kind === "count" ? info.perUnit : info.pieceWeight > 0 ? info.perUnit * info.pieceWeight : null;
+          if (H != null) formula = "B" + rr + "*H" + rr;
+        }
+        if (H != null) { sh.num(rr, 8, H, XS.input); sh.f(rr, 9, formula, row.cost != null ? row.cost : 0, XS.money); }
+      }
+    });
+    sh.text(o.total, 1, p.totalLabel || tx("Summe"), XS.bold);
+    sh.f(o.total, 2, "SUM(G" + o.first + ":G" + o.last + ")/1000", pc.total / 1000, XS.sum);
+    sh.text(o.total, 3, "kg", XS.bold);
+    const pcost = pc.rows.reduce((s, x) => s + (x.cost || 0), 0);
+    if (pc.rows.some((x) => x.cost != null)) {
+      sh.f(o.total, 9, "SUM(I" + o.first + ":I" + o.last + ")", pcost, XS.sumMoney);
+      if (!skip[p.id]) costCells.push({ ref: "I" + o.total, v: pcost });
+    }
+  });
+  /* Rezeptgewicht, Stück, Preß, Blech, Kosten */
+  const inT = data.parts.filter((p) => p.inTotal);
+  sh.text(Y0, 1, tx("Rezeptgewicht (Summe der eingerechneten Teile)"), XS.bold);
+  sh.f(Y0, 2, inT.length ? inT.map((p) => "B" + L[p.id].total).join("+") : "0", calc.total / 1000, XS.sum); sh.text(Y0, 3, "kg", XS.bold);
+  let yr = Y0 + 1;
+  if (y.mode === "pieces") {
+    sh.text(pwRow, 1, tx("Stückgewicht / Teigeinlage (g)"), XS.bold); sh.num(pwRow, 2, y.pieceWeight || 0, XS.input);
+    sh.text(stkRow, 1, tx("Stückzahl ca."), XS.bold);
+    sh.f(stkRow, 2, "IF(B" + pwRow + ">0,B" + Y0 + "*1000/B" + pwRow + ',"")', calc.pieces == null ? "" : calc.pieces, XS.num1);
+    yr = stkRow + 1;
+    if (y.pressSize > 0) {
+      sh.text(yr, 1, tx("Stück pro Preß"), XS.bold); sh.num(yr, 2, y.pressSize, XS.input); yr++;
+      sh.text(yr, 1, tx("Preßzahl ca."), XS.bold); sh.f(yr, 2, "IF(ISNUMBER(B" + stkRow + "),B" + stkRow + "/B" + (yr - 1) + ',"")', calc.pieces == null ? "" : calc.pieces / y.pressSize, XS.num1); yr++;
+    }
+    if (y.bakeLoss > 0) {
+      sh.text(yr, 1, tx("Backverlust (%)"), XS.bold); sh.num(yr, 2, y.bakeLoss, XS.input); yr++;
+      sh.text(yr, 1, tx("Gebäckgewicht je Stück (g)"), XS.bold); sh.f(yr, 2, "B" + pwRow + "*(1-B" + (yr - 1) + "/100)", (y.pieceWeight || 0) * (1 - y.bakeLoss / 100), XS.num1); yr++;
+    }
+  } else if (y.mode === "trays" || y.mode === "portions") {
+    sh.text(yr, 1, y.mode === "trays" ? tx("Anzahl Bleche") + (y.traySize ? " (" + y.traySize + ")" : "") : tx("Portionen"), XS.bold);
+    sh.f(yr, 2, "B7*B6", (y.portions || 0), XS.num3); yr++;
+  }
+  const costTotal = costCells.reduce((s, x) => s + x.v, 0);
+  let costRef = null;
+  if (costCells.length) {
+    sh.text(yr, 1, tx("Materialkosten (erste Alternative)"), XS.bold);
+    sh.f(yr, 2, costCells.map((c) => c.ref).join("+"), costTotal, XS.sumMoney); costRef = "B" + yr; yr++;
+    if (y.mode === "pieces") { sh.text(yr, 1, tx("Kosten pro Stück")); sh.f(yr, 2, 'IF(ISNUMBER(B' + stkRow + "),B" + (yr - 1) + "/B" + stkRow + ',"")', calc.pieces ? costTotal / calc.pieces : "", XS.money); yr++; }
+    else if (y.mode === "trays" || y.mode === "portions") { sh.text(yr, 1, y.mode === "trays" ? tx("Kosten pro Blech") : tx("Kosten pro Portion")); sh.f(yr, 2, "IF(B7*B6>0,B" + (yr - 1) + "/(B7*B6),\"\")", y.portions ? costTotal / y.portions : "", XS.money); yr++; }
+  }
+  yr++;
+  sh.text(yr, 1, tx("Zielwertsuche in Excel: Daten → Was-wäre-wenn-Analyse → Zielwertsuche – Zielzelle: Stückzahl bzw. Rezeptgewicht, veränderbare Zelle: B4. Einfacher: Wunschwert in B5 eintragen."), XS.note); yr += 2;
+  if ((data.params || []).filter((x) => x.label || x.value).length) {
+    sh.text(yr, 1, tx("Parameter"), XS.bold); yr++;
+    data.params.forEach((x) => { if (x.label || x.value) { sh.text(yr, 1, x.label); sh.text(yr, 2, x.value); yr++; } });
+    yr++;
+  }
+  if ((data.steps || []).some((x) => x.text)) {
+    sh.text(yr, 1, tx("Herstellungsschritte"), XS.bold); yr++;
+    data.steps.forEach((x, i) => { if (x.text) { sh.text(yr, 1, (i + 1) + ". " + x.text); yr++; } });
+    yr++;
+  }
+  if (data.notes) { sh.text(yr, 1, tx("Zusatzinfos / Notizen"), XS.bold); yr++; sh.text(yr, 1, data.notes); }
+  return { weightRef: "B" + Y0, costRef, costValue: costTotal, weight: calc.total / 1000 };
+}
+
+/** Komplette Arbeitsmappe: Inhaltsverzeichnis (Bereiche/Unterbereiche/Tags) + ein Blatt je Rezept */
+function buildWorkbook(plugin, items, idx) {
+  const used = new Set();
+  const tocName = xlsxSheetName(tx("Inhaltsverzeichnis"), used);
+  const toc = new XSheet(tocName);
+  const sheets = [toc];
+  const recs = items.slice().sort((a, b) => (a.data.category || "").localeCompare(b.data.category || "", LANG) || (a.data.subcategory || "").localeCompare(b.data.subcategory || "", LANG) || (a.data.title || "").localeCompare(b.data.title || "", LANG));
+  toc.widths = { 1: 26, 2: 28, 3: 38, 4: 30, 5: 16, 6: 14 };
+  toc.text(1, 1, tx("Rezeptmappe"), XS.title);
+  toc.text(2, 1, recs.length + tx(" Rezepte · exportiert ") + new Date().toISOString().slice(0, 10), XS.note);
+  [tx("Bereich"), tx("Unterbereich"), tx("Rezept"), tx("Tags"), tx("Rezeptgewicht (kg)"), tx("Materialkosten €")].forEach((h, i) => toc.text(4, i + 1, h, XS.head));
+  recs.forEach((it, i) => {
+    const sh = new XSheet(xlsxSheetName(it.data.title, used));
+    const info = buildRecipeSheet(sh, plugin, it.data, idx, tocName);
+    sheets.push(sh);
+    const row = 5 + i, ref = "'" + sh.name.replace(/'/g, "''") + "'!";
+    toc.text(row, 1, it.data.category); toc.text(row, 2, it.data.subcategory);
+    toc.link(row, 3, it.data.title, sh.name);
+    toc.text(row, 4, (it.data.tags || []).map((t) => "#" + t).join(" "));
+    toc.f(row, 5, ref + info.weightRef, info.weight, XS.num3);
+    if (info.costRef) toc.f(row, 6, ref + info.costRef, info.costValue, XS.money);
+  });
+  const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((_, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("") + "</Types>";
+  const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>' + sheets.map((s, i) => '<sheet name="' + xmlEsc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join("") + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
+  const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join("") + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const files = [{ name: "[Content_Types].xml", data: ct }, { name: "_rels/.rels", data: rels }, { name: "xl/workbook.xml", data: wb }, { name: "xl/_rels/workbook.xml.rels", data: wbRels }, { name: "xl/styles.xml", data: XLSX_STYLES }];
+  sheets.forEach((s, i) => files.push({ name: "xl/worksheets/sheet" + (i + 1) + ".xml", data: s.xml() }));
+  return zipStore(files);
+}
+
+/* ------------------------------------------------------------------ */
 /* Plugin                                                              */
 /* ------------------------------------------------------------------ */
 class RecipeManagerPlugin extends Plugin {
@@ -708,6 +1135,11 @@ class RecipeManagerPlugin extends Plugin {
     const saved = await this.loadData();
     setLang(saved && saved.language);
     this.settings = Object.assign({}, defaultSettings(), saved || {});
+    if (saved && !Array.isArray(saved.areas)) {
+      /* ältere Einstellungen: Kategorien → Bereiche ohne Unterbereiche */
+      this.settings.areas = (Array.isArray(saved.categories) && saved.categories.length ? saved.categories : this.settings.areas.map((a) => a.name)).map((n) => ({ name: n, subs: [] }));
+    }
+    delete this.settings.categories;
     if (!saved) await this.saveSettings();
 
     this.registerView(VIEW_DASH, (leaf) => new DashboardView(leaf, this));
@@ -718,6 +1150,7 @@ class RecipeManagerPlugin extends Plugin {
     this.addCommand({ id: "open-dashboard", name: tx("Dashboard öffnen"), callback: () => this.openDashboard() });
     this.addCommand({ id: "new-recipe", name: tx("Neues Rezept"), callback: () => new NewRecipeModal(this.app, this).open() });
     this.addCommand({ id: "new-ingredient", name: tx("Neuer Rohstoff"), callback: () => new IngredientModal(this.app, this, null).open() });
+    this.addCommand({ id: "export-excel", name: tx("Rezepte als Excel exportieren …"), callback: () => new ExportModal(this.app, this, []).open() });
     this.addCommand({ id: "export-recipes", name: tx("Rezepte exportieren …"), callback: () => new ExportModal(this.app, this, []).open() });
     this.addCommand({ id: "import-recipes", name: tx("Rezepte importieren …"), callback: () => new ImportModal(this.app, this).open() });
     this.addCommand({
@@ -893,15 +1326,33 @@ class RecipeManagerPlugin extends Plugin {
     await this.app.fileManager.processFrontMatter(file, (fm) => {
       fm["rm-type"] = "recipe";
       fm["category"] = data.category; delete fm["kategorie"];
+      if (data.subcategory) fm["subcategory"] = data.subcategory; else delete fm["subcategory"];
       if (data.tags && data.tags.length) fm["tags"] = data.tags; else delete fm["tags"];
     });
   }
-  categoryFolder(category) {
-    return normalizePath(this.settings.recipeFolder + "/" + (safeName(category) || tx("Sonstige")));
+  areaNames() { return (this.settings.areas || []).map((a) => a.name); }
+  subsOf(area) { const a = (this.settings.areas || []).find((x) => x.name === area); return a ? a.subs || [] : []; }
+  trayFactor(name) {
+    const t = (this.settings.trays || []).find((x) => x.name === name);
+    return t && t.factor > 0 ? t.factor : 1;
   }
-  /** Rezeptdatei in den Ordner seiner Kategorie verschieben */
-  async moveToCategoryFolder(file, category) {
-    const dir = this.categoryFolder(category);
+  /** Alle verwendeten Tags (aus den Rezeptnotizen) + Vorschlagsliste */
+  allTags() {
+    const set = new Set((this.settings.tagList || []).map((x) => String(x).replace(/^#/, "")));
+    this.recipeFiles().forEach((f) => {
+      const t = this.fm(f).tags;
+      (Array.isArray(t) ? t : t ? [t] : []).forEach((x) => set.add(String(x).replace(/^#/, "")));
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, LANG));
+  }
+  categoryFolder(category, sub) {
+    let p = this.settings.recipeFolder + "/" + (safeName(category) || tx("Sonstige"));
+    if (this.settings.subFolders && sub && safeName(sub)) p += "/" + safeName(sub);
+    return normalizePath(p);
+  }
+  /** Rezeptdatei in den Ordner seines Bereichs (und Unterbereichs) verschieben */
+  async moveToCategoryFolder(file, category, sub) {
+    const dir = this.categoryFolder(category, sub);
     if (file.parent && file.parent.path === dir) return;
     await this.ensureFolder(dir);
     let path = normalizePath(dir + "/" + file.name);
@@ -914,20 +1365,21 @@ class RecipeManagerPlugin extends Plugin {
     for (const f of this.recipeFiles()) {
       const data = await this.loadRecipe(f);
       const before = f.path;
-      await this.moveToCategoryFolder(f, data.category);
+      await this.moveToCategoryFolder(f, data.category, data.subcategory);
       if (f.path !== before) n++;
     }
     return n;
   }
-  async createRecipe(title, category) {
+  async createRecipe(title, category, sub) {
     title = safeName(title) || tx("Neues Rezept");
-    const dir = this.categoryFolder(category);
+    const dir = this.categoryFolder(category, sub);
     await this.ensureFolder(dir);
     let path = normalizePath(dir + "/" + title + ".md");
     let n = 2;
     while (this.app.vault.getAbstractFileByPath(path)) path = normalizePath(dir + "/" + title + " " + n++ + ".md");
     const data = newRecipe(title, category);
-    const content = "---\nrm-type: recipe\ncategory: " + category + "\n---\n\n" + FENCE + BLOCK_LANG + "\n" + JSON.stringify(data, null, 1) + "\n" + FENCE + "\n";
+    data.subcategory = sub || "";
+    const content = "---\nrm-type: recipe\ncategory: " + category + (sub ? "\nsubcategory: " + sub : "") + "\n---\n\n" + FENCE + BLOCK_LANG + "\n" + JSON.stringify(data, null, 1) + "\n" + FENCE + "\n";
     return await this.app.vault.create(path, content);
   }
 
@@ -946,13 +1398,19 @@ class RecipeManagerPlugin extends Plugin {
   }
 
   /* --- Export / Import --- */
+  async exportXlsx(files) {
+    const idx = this.costIndex();
+    const items = [];
+    for (const f of files) items.push({ file: f, data: await this.loadRecipe(f) });
+    return buildWorkbook(this, items, idx);
+  }
   async buildBundle(files, opts) {
     const bundle = { format: "recipe-manager-bundle", version: 1, created: new Date().toISOString(), recipes: [], ingredients: [], images: [] };
     const imgs = new Set(), names = new Set();
     for (const f of files) {
       const text = await this.app.vault.read(f);
       const data = extractData(text) || newRecipe(f.basename, tx("Backen"));
-      bundle.recipes.push({ name: f.basename, category: data.category, content: text });
+      bundle.recipes.push({ name: f.basename, category: data.category, subcategory: data.subcategory || "", content: text });
       if (data.photo) imgs.add(data.photo);
       (data.steps || []).forEach((st) => st.photo && imgs.add(st.photo));
       data.parts.forEach((p) => p.ingredients.forEach((i) => { if (i.name && !i.refPart) names.add(i.name.trim().toLowerCase()); }));
@@ -1021,7 +1479,7 @@ class RecipeManagerPlugin extends Plugin {
     for (const i of opts.recipes) {
       const r = bundle.recipes[i];
       if (!r) continue;
-      const dir = this.categoryFolder(r.category);
+      const dir = this.categoryFolder(r.category, r.subcategory);
       await this.ensureFolder(dir);
       let p = normalizePath(dir + "/" + safeName(r.name) + ".md");
       let content = r.content;
@@ -1261,6 +1719,7 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
     if (r.title !== noteName) titleBox.createEl("div", { cls: "rm-card-title", text: r.title });
     const meta = titleBox.createDiv("rm-chips");
     if (r.category) meta.createSpan({ cls: "rm-chip rm-chip-accent", text: r.category });
+    if (r.subcategory) meta.createSpan({ cls: "rm-chip", text: r.subcategory });
     (r.tags || []).forEach((t) => meta.createSpan({ cls: "rm-chip", text: "#" + t }));
     if (r.variantOf) {
       const vc = meta.createSpan({ cls: "rm-chip rm-chip-btn", text: tx("Variante von ") + r.variantOf.title });
@@ -1293,6 +1752,7 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
     if (calc.total > 0) stat(r.totalLabel || tx("Gesamtgewicht"), plugin.weightText(calc.total));
     if (r.yield.mode === "pieces" && calc.pieces != null) {
       stat(tx("Stück à ") + fmt(r.yield.pieceWeight, 1) + " g", tx("ca. ") + fmt(calc.pieces, 1));
+      if (r.yield.pressSize > 0) stat(tx("Preß (à ") + fmt(r.yield.pressSize, 0) + tx(" Stk.)"), fmt(calc.pieces / r.yield.pressSize, 2));
       if (calc.bakedPiece) stat(tx("Gebäckgewicht (−") + fmt(r.yield.bakeLoss, 1) + " %)", fmt(calc.bakedPiece, 1) + " g");
     }
     if (r.yield.mode === "portions" && r.yield.portions) stat(tx("Portionen"), fmt(r.yield.portions, 1));
@@ -1431,6 +1891,8 @@ class DashboardView extends ItemView {
     this.tab = "recipes";
     this.search = "";
     this.cat = "";
+    this.sub = "";
+    this.tag = "";
     this.timer = null;
   }
   getViewType() { return VIEW_DASH; }
@@ -1481,10 +1943,28 @@ class DashboardView extends ItemView {
     tb("download", "Import", () => new ImportModal(this.app, this.plugin).open());
     tb("upload", "Export", () => new ExportModal(this.app, this.plugin, []).open());
     const chips = el.createDiv("rm-chips rm-filter");
-    ["", ...this.plugin.settings.categories].forEach((c) => {
+    ["", ...this.plugin.areaNames()].forEach((c) => {
       const b = chips.createEl("button", { cls: "rm-chip rm-chip-btn" + (this.cat === c ? " is-active" : ""), text: c || tx("Alle") });
-      b.onclick = () => { this.cat = c; this.render(); };
+      b.onclick = () => { this.cat = c; this.sub = ""; this.render(); };
     });
+    const subs = this.cat ? this.plugin.subsOf(this.cat) : [];
+    if (subs.length) {
+      const sc = el.createDiv("rm-chips rm-filter rm-filter-sub");
+      ["", ...subs].forEach((c) => {
+        const b = sc.createEl("button", { cls: "rm-chip rm-chip-btn" + (this.sub === c ? " is-active" : ""), text: c || tx("Alle") });
+        b.onclick = () => { this.sub = c; this.render(); };
+      });
+    }
+    const tagsAll = this.plugin.allTags();
+    if (tagsAll.length) {
+      const tr = el.createDiv("rm-filter-tags");
+      tr.createSpan({ cls: "rm-muted", text: tx("Tag") + ":" });
+      const sel = tr.createEl("select", { cls: "dropdown" });
+      sel.createEl("option", { value: "", text: tx("Alle") });
+      tagsAll.forEach((t) => sel.createEl("option", { value: t, text: "#" + t }));
+      sel.value = this.tag;
+      sel.onchange = () => { this.tag = sel.value; this.renderBody(); };
+    }
     this.body = el.createDiv();
     this.recipeData = [];
     for (const f of this.plugin.recipeFiles()) {
@@ -1501,7 +1981,7 @@ class DashboardView extends ItemView {
     const q = this.search.toLowerCase();
     const idx = this.plugin.settings.showCost ? this.plugin.costIndex() : new Map();
     const items = this.recipeData.filter(({ file, data }) =>
-      (!this.cat || data.category === this.cat) &&
+      (!this.cat || data.category === this.cat) && (!this.sub || data.subcategory === this.sub) && (!this.tag || (data.tags || []).includes(this.tag)) &&
       (!q || (file.basename + " " + (data.variantOf ? data.variantOf.title : "") + " " + (data.tags || []).join(" ") + " " + data.parts.map((p) => p.ingredients.map((i) => i.name).join(" ")).join(" ")).toLowerCase().includes(q)));
     if (!items.length) {
       this.body.createDiv({ cls: "rm-empty", text: tx("Keine Rezepte gefunden. Lege mit „Neues Rezept“ dein erstes Rezept an.") });
@@ -1519,6 +1999,7 @@ class DashboardView extends ItemView {
       b.createDiv({ cls: "rm-tile-title", text: data.title || file.basename });
       const m = b.createDiv("rm-chips");
       m.createSpan({ cls: "rm-chip rm-chip-accent", text: data.category });
+      if (data.subcategory) m.createSpan({ cls: "rm-chip", text: data.subcategory });
       if (data.parts.length > 1) m.createSpan({ cls: "rm-chip", text: data.parts.length + tx(" Teile") });
       if (data.variantOf) m.createSpan({ cls: "rm-chip", text: tx("Variante") });
       const info = [];
@@ -1703,8 +2184,10 @@ class ExportModal extends Modal {
     all.onclick = () => { boxes.forEach((b) => { if (!b.row.hasClass("rm-hidden")) { b.cb.checked = true; this.sel.add(b.f.path); } }); upd(); };
     none.onclick = () => { boxes.forEach((b) => { b.cb.checked = false; }); this.sel.clear(); upd(); };
     upd();
-    const opts = { ingredients: true, allIngredients: false, images: true };
+    const opts = { ingredients: true, allIngredients: false, images: true, format: "bundle" };
     let name = "recipe-export-" + new Date().toISOString().slice(0, 10);
+    new Setting(c).setName(tx("Format")).setDesc(tx("Plugin-Datei zum Wiederimportieren oder Excel-Mappe mit Formeln (Faktor, Zielwert, Kosten)."))
+      .addDropdown((d) => d.addOption("bundle", tx("Plugin-Datei (.rmbundle.json)")).addOption("xlsx", tx("Excel (.xlsx) mit Formeln")).setValue("bundle").onChange((v) => (opts.format = v)));
     new Setting(c).setName(tx("Verwendete Rohstoffe mitnehmen")).setDesc(tx("Preise, Lieferanten, Verpackung der in den Rezepten genutzten Rohstoffe.")).addToggle((t) => t.setValue(true).onChange((v) => (opts.ingredients = v)));
     new Setting(c).setName(tx("Alle Rohstoffe mitnehmen")).addToggle((t) => t.setValue(false).onChange((v) => (opts.allIngredients = v)));
     new Setting(c).setName(tx("Bilder mitnehmen")).setDesc(tx("Endergebnis- und Schrittfotos (werden in die Datei eingebettet).")).addToggle((t) => t.setValue(true).onChange((v) => (opts.images = v)));
@@ -1714,6 +2197,21 @@ class ExportModal extends Modal {
       if (!chosen.length) return new Notice(tx("Bitte mindestens ein Rezept auswählen."));
       const n = new Notice(tx("Export läuft …"), 0);
       try {
+        if (opts.format === "xlsx") {
+          const bytes = await this.plugin.exportXlsx(chosen);
+          const xname = safeName(name || "rezeptmappe") + ".xlsx";
+          if (mode === "vault") {
+            const dir = normalizePath(this.plugin.settings.recipeFolder + "/Export");
+            await this.plugin.ensureFolder(dir);
+            let p = normalizePath(dir + "/" + xname);
+            if (this.app.vault.getAbstractFileByPath(p)) p = normalizePath(dir + "/" + Date.now().toString(36) + "-" + xname);
+            await this.app.vault.createBinary(p, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+            new Notice(tx("Gespeichert: ") + p);
+          } else if (!downloadText(xname, bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) new Notice(tx("Download nicht möglich – bitte „Im Vault speichern“ nutzen."));
+          else new Notice(tx("Export heruntergeladen: ") + xname);
+          new Notice(chosen.length + tx(" Rezepte als Excel exportiert"));
+          this.close(); n.hide(); return;
+        }
         const bundle = await this.plugin.buildBundle(chosen, opts);
         const json = JSON.stringify(bundle);
         const fname = safeName(name || "recipe-export") + ".rmbundle.json";
@@ -1782,7 +2280,7 @@ class ImportModal extends Modal {
       const cb = row.createEl("input", { type: "checkbox" });
       cb.checked = true;
       row.createSpan({ text: r.name + "  ·  " + r.category });
-      const exists = this.app.vault.getAbstractFileByPath(normalizePath(this.plugin.categoryFolder(r.category) + "/" + safeName(r.name) + ".md"));
+      const exists = this.app.vault.getAbstractFileByPath(normalizePath(this.plugin.categoryFolder(r.category, r.subcategory) + "/" + safeName(r.name) + ".md"));
       if (exists) row.createSpan({ cls: "rm-chip", text: "existiert" });
       cb.onchange = () => (cb.checked ? this.sel.add(i) : this.sel.delete(i));
       cbs.push(cb);
@@ -1818,14 +2316,27 @@ class NewRecipeModal extends Modal {
   constructor(app, plugin) { super(app); this.plugin = plugin; }
   onOpen() {
     this.titleEl.setText(tx("Neues Rezept"));
-    let title = "", cat = this.plugin.settings.categories[0] || tx("Backen");
+    let title = "", cat = this.plugin.areaNames()[0] || tx("Backen"), sub = "";
     new Setting(this.contentEl).setName(tx("Titel")).addText((t) => { t.setPlaceholder(tx("z. B. Roggenbrot")); t.onChange((v) => (title = v)); setTimeout(() => t.inputEl.focus(), 50); });
-    new Setting(this.contentEl).setName(tx("Kategorie")).addDropdown((d) => {
-      this.plugin.settings.categories.forEach((c) => d.addOption(c, c));
-      d.setValue(cat); d.onChange((v) => (cat = v));
+    const subHolder = this.contentEl.createDiv();
+    const drawSub = () => {
+      subHolder.empty();
+      const subs = this.plugin.subsOf(cat);
+      sub = "";
+      if (!subs.length) return;
+      new Setting(subHolder).setName(tx("Unterbereich")).addDropdown((d) => {
+        d.addOption("", "—"); subs.forEach((x) => d.addOption(x, x));
+        d.setValue(""); d.onChange((v) => (sub = v));
+      });
+    };
+    new Setting(this.contentEl).setName(tx("Bereich")).addDropdown((d) => {
+      this.plugin.areaNames().forEach((c) => d.addOption(c, c));
+      d.setValue(cat); d.onChange((v) => { cat = v; drawSub(); });
     });
+    this.contentEl.appendChild(subHolder);
+    drawSub();
     const go = async () => {
-      const f = await this.plugin.createRecipe(title || tx("Neues Rezept"), cat);
+      const f = await this.plugin.createRecipe(title || tx("Neues Rezept"), cat, sub);
       this.close();
       this.plugin.openEditor(f);
     };
@@ -2042,20 +2553,30 @@ class RecipeEditorView extends ItemView {
     };
 
     const row = el.createDiv("rm-row");
-    const catF = this.field(row, tx("Kategorie"));
+    const catF = this.field(row, tx("Bereich"));
     const cat = catF.createEl("select", { cls: "dropdown" });
-    const cats = this.plugin.settings.categories.slice();
+    const cats = this.plugin.areaNames();
     if (d.category && !cats.includes(d.category)) cats.push(d.category);
     cats.forEach((c) => cat.createEl("option", { value: c, text: c }));
     cat.value = d.category;
-    cat.onchange = async () => {
-      d.category = cat.value;
-      this.scheduleSave();
-      await this.flush();
-      await this.plugin.moveToCategoryFolder(this.file, d.category);
+    const subF = this.field(row, tx("Unterbereich"));
+    const subSel = subF.createEl("select", { cls: "dropdown" });
+    const fillSubs = () => {
+      subSel.empty();
+      const subs = this.plugin.subsOf(d.category).slice();
+      if (d.subcategory && !subs.includes(d.subcategory)) subs.push(d.subcategory);
+      subSel.createEl("option", { value: "", text: "—" });
+      subs.forEach((x) => subSel.createEl("option", { value: x, text: x }));
+      subSel.value = d.subcategory || "";
     };
+    fillSubs();
+    const moveNow = async () => { this.scheduleSave(); await this.flush(); await this.plugin.moveToCategoryFolder(this.file, d.category, d.subcategory); };
+    cat.onchange = async () => { d.category = cat.value; d.subcategory = ""; fillSubs(); await moveNow(); };
+    subSel.onchange = async () => { d.subcategory = subSel.value; await moveNow(); };
     const tagF = this.field(row, tx("Tags (Komma getrennt)"));
-    const tags = tagF.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("brot, sauerteig …") });
+    const tagDl = tagF.createEl("datalist", { attr: { id: "rm-tags-" + this.listId } });
+    this.plugin.allTags().forEach((t) => tagDl.createEl("option", { value: t }));
+    const tags = tagF.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("brot, sauerteig …"), attr: { list: "rm-tags-" + this.listId } });
     tags.value = (d.tags || []).join(", ");
     tags.oninput = () => { d.tags = tags.value.split(",").map((s) => s.trim().replace(/\s+/g, "-").replace(/^#/, "")).filter(Boolean); this.scheduleSave(); };
 
@@ -2406,6 +2927,17 @@ class RecipeEditorView extends ItemView {
       pci.oninput = () => { setPieces(d, parseNum(pci.value)); this.changed(); };
       pci.onchange = () => { pci.value = ""; this.refresh(); };
       this.updaters.push((c) => this.setVal(pci, c.pieces != null ? fmt(c.pieces, 2) : ""));
+      const ps = this.field(r2, tx("Stück pro Preß – optional"));
+      const psi = ps.createEl("input", { cls: "rm-input", type: "text", attr: { inputmode: "decimal", placeholder: "30" } });
+      psi.value = y.pressSize ? fmt(y.pressSize, 1) : "";
+      psi.onchange = () => { y.pressSize = parseNum(psi.value); this.scheduleSave(); this.render(); };
+      if (y.pressSize > 0) {
+        const pr = this.field(r2, tx("Preßzahl – änderbar, skaliert alle Mengen"));
+        const pri = pr.createEl("input", { cls: "rm-input", type: "text", attr: { inputmode: "decimal" } });
+        pri.oninput = () => { setPieces(d, parseNum(pri.value) * y.pressSize); this.changed(); };
+        pri.onchange = () => { pri.value = ""; this.refresh(); };
+        this.updaters.push((c) => this.setVal(pri, c.pieces != null ? fmt(c.pieces / y.pressSize, 2) : ""));
+      }
       const bl = this.field(r2, tx("Backverlust (%) – optional"));
       const bli = bl.createEl("input", { cls: "rm-input", type: "text", attr: { inputmode: "decimal", placeholder: "10–25 %" } });
       bli.value = y.bakeLoss ? fmt(y.bakeLoss, 1) : "";
@@ -2428,10 +2960,23 @@ class RecipeEditorView extends ItemView {
 
     if (y.mode === "trays") {
       const r2 = box.createDiv("rm-row");
-      const tf2 = this.field(r2, tx("Blechgröße"));
-      const ti = tf2.createEl("input", { cls: "rm-input", type: "text", placeholder: "60 x 40 cm" });
+      const tf2 = this.field(r2, tx("Blechgröße / Form – beim Wechseln werden die Mengen umgerechnet"));
+      const ti = tf2.createEl("select", { cls: "dropdown" });
+      const topts = (this.plugin.settings.trays || []).map((t) => t.name);
+      if (y.traySize && !topts.includes(y.traySize)) topts.push(y.traySize);
+      ti.createEl("option", { value: "", text: "—" });
+      topts.forEach((n) => ti.createEl("option", { value: n, text: n }));
       ti.value = y.traySize || "";
-      ti.oninput = () => { y.traySize = ti.value; this.scheduleSave(); };
+      ti.onchange = () => {
+        const oldF = y.traySize ? this.plugin.trayFactor(y.traySize) : 0;
+        const newF = ti.value ? this.plugin.trayFactor(ti.value) : 0;
+        y.traySize = ti.value;
+        if (oldF > 0 && newF > 0 && oldF !== newF) {
+          scaleRecipe(d, newF / oldF, true);
+          new Notice(tx("Mengen umgerechnet ×") + fmt(newF / oldF, 3));
+        }
+        this.scheduleSave(); this.render();
+      };
       const nf = this.field(r2, tx("Anzahl Bleche – änderbar, rechnet alle Mengen neu"));
       const ni = nf.createEl("input", { cls: "rm-input", type: "text", attr: { inputmode: "decimal" } });
       ni.value = y.portions ? fmt(y.portions, 2) : "1";
@@ -2459,6 +3004,46 @@ class RecipeEditorView extends ItemView {
     if (y.mode === "portions" || y.mode === "trays") {
       r3.createDiv({ cls: "rm-hint", text: tx("Skaliert auch die Portionenzahl (z. B. 2 Portionen → ×3 = 6 Portionen).") });
     }
+    this.renderGoalSeek(box);
+  }
+
+  /** Zielwert: Rezept so skalieren, dass eine gewählte Größe den Zielwert erreicht (wie Zielwertsuche in Excel) */
+  renderGoalSeek(box) {
+    const d = this.data;
+    const g = box.createDiv("rm-goal");
+    g.createDiv({ cls: "rm-label", text: tx("Zielwert (Zielwertsuche)") });
+    g.createDiv({ cls: "rm-hint", text: tx("Wähle eine Größe und den gewünschten Wert – alle Mengen werden so umgerechnet, dass der Wert erreicht wird.") });
+    const row = g.createDiv("rm-row");
+    const sel = row.createEl("select", { cls: "dropdown rm-goal-sel" });
+    const wf = this.plugin.weightFactor(), wu = this.plugin.settings.weightUnit;
+    const options = () => {
+      const c = calcRecipe(d), out = [];
+      out.push({ key: "total", label: tx("Gesamtgewicht (Rezeptgewicht)") + " [" + wu + "]", cur: c.total / wf });
+      if (d.yield.mode === "pieces" && c.pieces != null) out.push({ key: "pieces", label: tx("Stückzahl"), cur: c.pieces });
+      if (d.yield.mode === "trays" && d.yield.portions) out.push({ key: "trays", label: tx("Anzahl Bleche"), cur: d.yield.portions });
+      if (d.yield.mode === "portions" && d.yield.portions) out.push({ key: "portions", label: tx("Portionen"), cur: d.yield.portions });
+      d.parts.forEach((p) => {
+        const pc = c.parts[p.id]; if (!pc) return;
+        out.push({ key: "part:" + p.id, label: tx("Summe: ") + p.name + " [" + wu + "]", cur: pc.total / wf });
+        pc.rows.forEach((r, i) => { if (r.grams) out.push({ key: "ing:" + p.id + ":" + i, label: p.name + " – " + (r.ing.name || "?") + " [" + wu + "]", cur: r.grams / wf }); });
+      });
+      return out;
+    };
+    options().forEach((o) => sel.createEl("option", { value: o.key, text: o.label }));
+    const val = row.createEl("input", { cls: "rm-input rm-w140", type: "text", attr: { inputmode: "decimal", placeholder: tx("Zielwert") } });
+    const cur = row.createDiv({ cls: "rm-muted rm-goal-cur" });
+    const showCur = () => { const o = options().find((x) => x.key === sel.value); cur.setText(o ? tx("aktuell: ") + fmt(o.cur, 3) : ""); };
+    sel.onchange = showCur; showCur();
+    const btn = row.createEl("button", { cls: "rm-btn", text: tx("Auf Zielwert umrechnen") });
+    btn.onclick = () => {
+      const o = options().find((x) => x.key === sel.value);
+      const t = parseNum(val.value);
+      if (!o || !(t > 0) || !(o.cur > 0)) return new Notice(tx("Bitte einen Zielwert > 0 eingeben."));
+      const f = t / o.cur;
+      scaleRecipe(d, f, d.yield.mode === "pieces");
+      this.scheduleSave(); this.render();
+      new Notice(tx("Mengen umgerechnet ×") + fmt(f, 4));
+    };
   }
 
   renderParams(el) {
@@ -2542,11 +3127,15 @@ class RMSettingTab extends PluginSettingTab {
       .addButton((b) => b.setButtonText(tx("Jetzt sortieren")).onClick(async () => { const n = await this.plugin.moveAllToCategoryFolders(); new Notice(n + tx(" Rezept(e) verschoben")); }));
     new Setting(c).setName(tx("Rezepte mit Rohstoffnummern verknüpfen")).setDesc(tx("Vergibt fehlende Rohstoffnummern und verknüpft alle Zutaten der Rezepte mit der Nummer des gleichnamigen Rohstoffs."))
       .addButton((b) => b.setButtonText(tx("Jetzt verknüpfen")).onClick(async () => { this.plugin.settings.idsLinked = false; await this.plugin.migrateIds(); new Notice(tx("Fertig")); }));
-    new Setting(c).setName(tx("Kategorien")).setDesc(tx("Komma getrennt. Jede Kategorie bekommt einen Unterordner im Rezeptordner."))
-      .addText((t) => t.setValue(s.categories.join(", ")).onChange(async (v) => {
-        const l = v.split(",").map((x) => x.trim()).filter(Boolean);
-        if (l.length) { s.categories = l; await this.plugin.saveSettings(); }
-      }));
+    new Setting(c).setName(tx("Unterordner je Unterbereich")).setDesc(tx("Legt Rezepte in Bereich/Unterbereich-Ordnern ab (sonst nur Bereich)."))
+      .addToggle((t) => t.setValue(s.subFolders !== false).onChange(async (v) => { s.subFolders = v; await this.plugin.saveSettings(); }));
+    const area = (name, desc, getText, apply, rows) => new Setting(c).setName(name).setDesc(desc).addTextArea((t) => {
+      t.setValue(getText()); t.inputEl.rows = rows || 6; t.inputEl.addClass("rm-w100");
+      t.onChange(async (v) => { apply(v); await this.plugin.saveSettings(); });
+    });
+    area(tx("Bereiche und Unterbereiche"), tx("Eine Zeile je Bereich: „Bereich: Unterbereich 1, Unterbereich 2“."), () => areasToText(s.areas), (v) => { const l = textToAreas(v); if (l.length) s.areas = l; }, 8);
+    area(tx("Tag-Vorschläge"), tx("Komma getrennt. Zusätzlich werden alle bereits verwendeten Tags vorgeschlagen."), () => (s.tagList || []).join(", "), (v) => { s.tagList = v.split(",").map((x) => x.trim().replace(/^#/, "").replace(/\s+/g, "-")).filter(Boolean); }, 3);
+    area(tx("Blechgrößen und Formen"), tx("Eine Zeile je Größe: „Name | Faktor“. Der Faktor rechnet beim Wechsel der Größe die Mengen um (60 x 40 cm = 1)."), () => traysToText(s.trays), (v) => { const l = textToTrays(v); if (l.length) s.trays = l; }, 8);
   }
 }
 
