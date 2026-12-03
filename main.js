@@ -2037,7 +2037,7 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       const cv = cv0 ? Object.assign({}, cv0, own ? { pw: own } : {}) : own ? { pw: own, altName: "", altFaktor: 0 } : null;
       if (!cv || !(row.grams > 0)) return "";
       const out = [];
-      if (cv.pw > 0) { const n = row.grams / cv.pw; out.push((n < 0.5 ? "< 1 " + tx("Stück") : "≈ " + Math.round(n) + " " + tx("Stück")) + (cv.pwNote && !own ? " (" + cv.pwNote + ")" : "")); } /* Stückware nur in ganzen Zahlen */
+      if (cv.pw > 0) { const n = row.grams / cv.pw; out.push("≈ " + Math.ceil(n - 1e-9) + " " + tx("Stück") + (cv.pwNote && !own ? " (" + cv.pwNote + ")" : "")); } /* Stückware nur in ganzen Zahlen, immer aufgerundet */
       if (cv.altName) out.push("≈ " + plugin.weightText(row.grams * cv.altFaktor) + " " + cv.altName);
       return out.join(" · ");
     };
