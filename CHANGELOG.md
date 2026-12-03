@@ -10,6 +10,7 @@
 - Ingredient conversion: an ingredient can show its amount in another ingredient (e.g. fresh yeast → dry yeast, factor 0.333) in the recipe view.
 - Press calculation made visible: dough weight per press, press count and piece count (press count × pieces per press) as labelled values with the live formula in the editor; dough weight per press is editable.
 - Search-friendly notes: the recipe data block is stored as Base64 and a readable summary (ingredients, steps) is added as an Obsidian comment, so the Obsidian search shows the recipe text instead of JSON. Old notes still work; the command "Optimize recipes for search" converts existing recipes, imports convert automatically.
+- Variants (alternatives): the recipe weight follows the selected variant, so a recipe can offer several complete variants.
 - New part option "Exclude from cost" for breakdowns of a total recipe, so costs are not counted twice.
 
 ## 1.3.0

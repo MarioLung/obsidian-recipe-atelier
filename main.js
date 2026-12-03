@@ -678,8 +678,11 @@ function normalizeRecipe(d) {
 /* ------------------------------------------------------------------ */
 /* Berechnung                                                          */
 /* ------------------------------------------------------------------ */
-function calcRecipe(r) {
+function calcRecipe(r, sel) {
   const res = { parts: {}, total: 0 };
+  /* Alternativen (Varianten): nur die gewählte (sonst die erste) zählt im Rezeptgewicht */
+  const altNo = altSkipIds(r, sel || {});
+  const counts = (x) => x.inTotal && !altNo[x.id];
   const visiting = {};
   function calcPart(p) {
     if (res.parts[p.id]) return res.parts[p.id];
@@ -700,7 +703,7 @@ function calcRecipe(r) {
       if (!i.refPart) return null;
       let g = 0;
       if (i.refPart === "__total__") {
-        r.parts.forEach((x) => { if (x.inTotal && x.id !== p.id) g += calcPart(x).total; });
+        r.parts.forEach((x) => { if (counts(x) && x.id !== p.id) g += calcPart(x).total; });
       } else {
         const q = r.parts.find((x) => x.id === i.refPart);
         if (!q) return null;
@@ -712,7 +715,7 @@ function calcRecipe(r) {
       /* weitere Glieder: + / − Teilsumme, Zutat oder Basis eines Teils (oder Rezeptgewicht) */
       (i.refTerms || []).forEach((t) => {
         const sg = t.s < 0 ? -1 : 1;
-        if (t.part === "__total__") { r.parts.forEach((x) => { if (x.inTotal && x.id !== p.id) g += sg * calcPart(x).total; }); return; }
+        if (t.part === "__total__") { r.parts.forEach((x) => { if (counts(x) && x.id !== p.id) g += sg * calcPart(x).total; }); return; }
         const q2 = r.parts.find((x) => x.id === t.part);
         if (!q2) return;
         const v2 = refGrams(q2, t.ing || "");
@@ -758,7 +761,7 @@ function calcRecipe(r) {
     /* Menge pro Stück: Teil (nicht im Gesamtgewicht) wird aus der Stückzahl berechnet */
     if (!p.inTotal && p.perPiece > 0 && r.yield && r.yield.pieceWeight > 0) {
       let t = 0;
-      r.parts.forEach((q) => { if (q.inTotal && q.id !== p.id) t += calcPart(q).total; });
+      r.parts.forEach((q) => { if (counts(q) && q.id !== p.id) t += calcPart(q).total; });
       const target = p.perPiece * (t / r.yield.pieceWeight);
       if (total > 0 && target > 0) {
         const f = target / total;
@@ -771,7 +774,7 @@ function calcRecipe(r) {
     return (res.parts[p.id] = { base, rows, total, pct });
   }
   r.parts.forEach(calcPart);
-  r.parts.forEach((p) => { if (p.inTotal) res.total += res.parts[p.id].total; });
+  r.parts.forEach((p) => { if (counts(p)) res.total += res.parts[p.id].total; });
   const y = r.yield || {};
   res.pieces = y.pieceWeight > 0 ? res.total / y.pieceWeight : null;
   res.bakedPiece = y.pieceWeight > 0 && y.bakeLoss > 0 ? y.pieceWeight * (1 - y.bakeLoss / 100) : null;
@@ -1170,7 +1173,7 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
         /* Ausdruck aus Gliedern: erste Zutat/Summe, − abgezogene Zutat, weitere Glieder (alles in Gramm) */
         const termExpr = (partId, ingId) => {
           if (partId === "__total__") {
-            const others = data.parts.filter((x) => x.inTotal && x.id !== p.id);
+            const others = data.parts.filter((x) => x.inTotal && !skip[x.id] && x.id !== p.id);
             return others.length ? "(" + others.map((x) => "B" + L[x.id].total).join("+") + ")*1000" : "0";
           }
           const qq = data.parts.find((x) => x.id === partId);
@@ -1239,7 +1242,7 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
     }
   });
   /* Rezeptgewicht, Stück, Preß, Blech, Kosten */
-  const inT = data.parts.filter((p) => p.inTotal);
+  const inT = data.parts.filter((p) => p.inTotal && !skip[p.id]);
   sh.text(Y0, 1, tx("Rezeptgewicht (Summe der eingerechneten Teile)"), XS.bold);
   sh.f(Y0, 2, inT.length ? inT.map((p) => "B" + L[p.id].total).join("+") : "0", calc.total / 1000, XS.sum); sh.text(Y0, 3, "kg", XS.bold);
   let yr = Y0 + 1;
@@ -1951,7 +1954,7 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
     root.empty();
     const r = JSON.parse(JSON.stringify(data));
     scaleRecipe(r, factor);
-    const calc = calcRecipe(r);
+    const calc = calcRecipe(r, altSel);
     const idx = plugin.settings.showCost ? plugin.costIndex() : new Map();
     const cost = plugin.settings.showCost ? recipeCost(r, calc, idx, altSkipIds(r, altSel)) : null;
     const hasCost = cost != null;
