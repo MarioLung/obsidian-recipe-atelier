@@ -212,11 +212,14 @@ body.is-mobile .rm-edit-table input[type="text"] { height: 36px; }
 
 /* Berechnung Teigeinlage / Preßzahl / Stückzahl */
 .rm-calc { margin: 10px 0 4px; border: 1px solid var(--background-modifier-border); border-radius: 8px; overflow: hidden; }
-.rm-calc-row { display: grid; grid-template-columns: 11em minmax(9em, 1.3fr) 1fr; gap: 10px; padding: 6px 12px; align-items: baseline; border-bottom: 1px solid var(--background-modifier-border); }
+.rm-calc-row { display: grid; grid-template-columns: 15em 12.5em 1fr; gap: 10px; padding: 6px 12px; align-items: baseline; border-bottom: 1px solid var(--background-modifier-border); }
 .rm-calc-row:last-child { border-bottom: 0; }
 .rm-calc-label { font-weight: 600; }
-.rm-calc-val { font-weight: 600; text-align: right; }
-@media (max-width: 520px) { .rm-calc-row { grid-template-columns: 1fr auto; } .rm-calc-formula { grid-column: 1 / -1; } }
+.rm-calc-val { font-weight: 600; display: grid; grid-template-columns: 4.5em 3.2em 4.5em; font-variant-numeric: tabular-nums; }
+.rm-cv-int { text-align: right; }
+.rm-cv-frac { text-align: left; }
+.rm-cv-unit { text-align: left; padding-left: 0.4em; }
+@media (max-width: 520px) { .rm-calc-row { grid-template-columns: 1fr auto; } .rm-calc-val { grid-template-columns: 3.5em 2.8em 4em; } .rm-calc-formula { grid-column: 1 / -1; } }
 
 /* einheitliche Spalten in allen Teil-Tabellen der Rezeptansicht */
 .rm-part-view .rm-table { table-layout: fixed; width: 100%; }
@@ -258,3 +261,6 @@ body.is-mobile .rm-edit-table input[type="text"] { height: 36px; }
 .rm-link-panel > select { flex: 1 1 100%; }
 .rm-link-panel .rm-w60 { flex: 0 0 90px; width: 90px; }
 .rm-link-panel .rm-link-minus { flex: 1 1 180px; }
+
+.rm-part-desc { margin: 6px 0 4px; padding: 8px 12px; border-left: 3px solid var(--background-modifier-border); background: var(--background-secondary); border-radius: 0 6px 6px 0; line-height: 1.5; }
+.rm-desc-input { width: 100%; resize: vertical; }

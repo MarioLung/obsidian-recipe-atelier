@@ -389,6 +389,18 @@ const EN = {
  "Gesamtgewicht (Rezeptgewicht)": "Total weight (recipe weight)",
  "Stückzahl": "Number of pieces",
  "Anzahl Bleche": "Number of trays",
+ "Formen mit Teigeinlage (optional): eine Zeile je Form „Name | Gewicht in g“": "Moulds with dough weight (optional): one line per mould \"Name | weight in g\"",
+ "z. B. Gugelhupfform | 2820": "e.g. Bundt pan | 2820",
+ "je Stück/Form": "per piece/mould",
+ "Teigeinlage (g): ": "Dough weight (g): ",
+ "Stückzahl ca.: ": "Pieces approx.: ",
+ "Beschreibung unter der Tabelle (eine Zeile je Zeile)": "Description below the table (one line per row)",
+ "z. B. TA = 200 %": "e.g. dough yield 200 %",
+ "Stück pro Blech (optional)": "Pieces per tray (optional)",
+ "Stück pro Portion (optional)": "Pieces per portion (optional)",
+ "Stück pro Blech": "Pieces per tray",
+ "Stück pro Portion": "Pieces per portion",
+ "Stückzahl = ": "Piece count = ",
  "Summe: ": "Total: ",
  "Zielwert": "Target value",
  "aktuell: ": "current: ",
@@ -629,10 +641,11 @@ function toGrams(amount, unit) {
 function newIng(extra) {
   return Object.assign({ id: uid(), name: "", amount: 0, unit: "g", percent: 0, base: false, note: "", refPart: "", refPct: 100, refMinus: "", refIng: "", refTerms: [] }, extra || {});
 }
+function descLines(p) { return String((p && p.desc) || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean); }
 function newPart(name, mode) {
   const p = {
     id: uid(), name: name || tx("Teig"), mode: mode || "percent",
-    baseRef: "free", basePartId: "", baseAmount: 1000, totalLabel: "", inTotal: true, showPercent: false, perPiece: 0, altGroup: "",
+    baseRef: "free", basePartId: "", baseAmount: 1000, totalLabel: "", desc: "", inTotal: true, showPercent: false, perPiece: 0, altGroup: "",
     ingredients: [],
   };
   return p;
@@ -662,7 +675,7 @@ function newRecipe(title, category) {
 function normalizeRecipe(d) {
   const base = newRecipe(d && d.title, d && d.category);
   const r = Object.assign({}, base, d || {});
-  r.yield = Object.assign({ mode: "none", pieceWeight: 0, portions: 0, bakeLoss: 0 }, (d && d.yield) || {});
+  r.yield = Object.assign({ mode: "none", pieceWeight: 0, portions: 0, bakeLoss: 0, unitPieces: 0, forms: [] }, (d && d.yield) || {});
   r.parts = ((d && d.parts) || []).map((p) => {
     const np = Object.assign(newPart(p.name, p.mode), p);
     np.id = np.id || uid();
@@ -789,6 +802,8 @@ function calcRecipe(r, sel) {
   r.parts.forEach((p) => { if (counts(p)) res.total += res.parts[p.id].total; });
   const y = r.yield || {};
   res.pieces = y.pieceWeight > 0 ? res.total / y.pieceWeight : null;
+  res.unitCount = (y.mode === "trays" || y.mode === "portions") && y.unitPieces > 0 && y.portions > 0 ? y.unitPieces * y.portions : null;
+  res.forms = (y.forms || []).filter((f) => f && f.weight > 0).map((f) => ({ name: f.name || "", weight: f.weight, count: res.total / f.weight }));
   res.bakedPiece = y.pieceWeight > 0 && y.bakeLoss > 0 ? y.pieceWeight * (1 - y.bakeLoss / 100) : null;
   return res;
 }
@@ -972,7 +987,9 @@ function summaryComment(d) {
     }
   } else if (y.mode === "trays" && y.portions) L.push("Blech: " + (y.traySize || "") + " " + y.portions);
   else if (y.mode === "portions" && y.portions) L.push("Portionen: " + y.portions);
-  d.parts.forEach((p) => { if (p.totalLabel || p.totalNote) L.push((p.totalLabel || "") + (p.totalNote ? ": " + p.totalNote : "")); });
+  if (calc) (calc.forms || []).forEach((f) => L.push("Stückzahl ca. " + f.name + ": " + f.count.toFixed(1) + " (Teigeinlage " + wt(f.weight) + ")"));
+  if (calc && calc.unitCount) L.push("Stückzahl: " + Math.round(calc.unitCount) + " (" + y.unitPieces + " Stück je " + (y.mode === "trays" ? "Blech" : "Portion") + ")");
+  d.parts.forEach((p) => { if (p.totalLabel || p.totalNote) L.push((p.totalLabel || "") + (p.totalNote ? ": " + p.totalNote : "")); descLines(p).forEach((ln) => L.push(ln)); });
   if (d.patt && ((d.patt.stages || []).length || d.patt.collect || d.patt.notes)) {
     L.push("PATT-Programm (Gärunterbrechung)" + (d.patt.collect ? " Sammeln: " + d.patt.collect : ""));
     (d.patt.stages || []).forEach((x) => L.push(x.name + ": " + [x.time, x.temp, x.humidity].filter(Boolean).join(", ")));
@@ -1138,7 +1155,7 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
     if (perPiece) { o.target = cur++; }
     o.first = cur; o.last = cur + p.ingredients.length - 1; cur += p.ingredients.length;
     o.total = cur; o.perPiece = perPiece; o.pct = pct;
-    L[p.id] = o; r = cur + 2;
+    L[p.id] = o; r = cur + 2 + descLines(p).length;
   });
   const Y0 = r; /* Rezeptgewicht-Zeile */
   const pwRow = Y0 + 1, stkRow = Y0 + 2;
@@ -1248,6 +1265,7 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
     sh.f(o.total, 2, "SUM(G" + o.first + ":G" + o.last + ")/1000", pc.total / 1000, XS.sum);
     sh.text(o.total, 3, "kg", XS.bold);
     if (p.totalNote) sh.text(o.total, 6, p.totalNote, XS.note);
+    descLines(p).forEach((ln, i) => sh.text(o.total + 1 + i, 2, ln, XS.note));
     const pcost = pc.rows.reduce((s, x) => s + (x.cost || 0), 0);
     if (pc.rows.some((x) => x.cost != null)) {
       sh.f(o.total, 9, "SUM(I" + o.first + ":I" + o.last + ")", pcost, XS.sumMoney);
@@ -1275,7 +1293,16 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
   } else if (y.mode === "trays" || y.mode === "portions") {
     sh.text(yr, 1, y.mode === "trays" ? tx("Anzahl Bleche") + (y.traySize ? " (" + y.traySize + ")" : "") : tx("Portionen"), XS.bold);
     sh.f(yr, 2, "B7*B6", (y.portions || 0), XS.num3); yr++;
+    if (y.unitPieces > 0) {
+      const trRow = yr - 1;
+      sh.text(yr, 1, y.mode === "trays" ? tx("Stück pro Blech") : tx("Stück pro Portion"), XS.bold); sh.num(yr, 2, y.unitPieces, XS.input); yr++;
+      sh.text(yr, 1, tx("Stückzahl"), XS.bold); sh.f(yr, 2, "B" + trRow + "*B" + (yr - 1), y.unitPieces * (y.portions || 0), XS.num1); yr++;
+    }
   }
+  (calc.forms || []).forEach((f) => {
+    sh.text(yr, 1, tx("Teigeinlage (g): ") + f.name, XS.bold); sh.num(yr, 2, f.weight, XS.input); yr++;
+    sh.text(yr, 1, tx("Stückzahl ca.: ") + f.name, XS.bold); sh.f(yr, 2, "IF(B" + (yr - 1) + ">0,B" + Y0 + "*1000/B" + (yr - 1) + ',"")', f.count, XS.num1); yr++;
+  });
   const costTotal = costCells.reduce((s, x) => s + x.v, 0);
   let costRef = null;
   if (costCells.length) {
@@ -2015,11 +2042,13 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
     }
     if (r.yield.mode === "portions" && r.yield.portions) stat(tx("Portionen"), fmt(r.yield.portions, 1));
     if (r.yield.mode === "trays" && r.yield.portions) stat(tx("Blech") + (r.yield.traySize ? " " + r.yield.traySize : ""), fmt(r.yield.portions, 2));
+    if (calc.unitCount) stat(tx("Stückzahl"), fmt(calc.unitCount, 0) + " " + tx("Stück"));
     if (hasCost) {
       stat(tx("Materialkosten"), plugin.money(cost));
       if (r.yield.mode === "pieces" && calc.pieces) stat(tx("pro Stück"), plugin.money(cost / calc.pieces));
       if (r.yield.mode === "portions" && r.yield.portions) stat(tx("pro Portion"), plugin.money(cost / r.yield.portions));
       if (r.yield.mode === "trays" && r.yield.portions) stat(tx("pro Blech"), plugin.money(cost / r.yield.portions));
+      if (calc.unitCount) stat(tx("pro Stück"), plugin.money(cost / calc.unitCount));
     }
 
     const scaler = root.createDiv("rm-scaler");
@@ -2085,6 +2114,8 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
         if (showPct) tr.createEl("td");
         if (showCostCol) tr.createEl("td", { cls: "rm-cost" });
       }
+      const dl = descLines(p);
+      if (dl.length) { const dv = box.createDiv("rm-part-desc"); dl.forEach((ln) => dv.createDiv({ text: ln })); }
     };
     const doneGroups = {};
     r.parts.forEach((p) => {
@@ -2112,17 +2143,21 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
     /* Berechnung: genau 3 Zeilen × 3 Spalten – Beschreibung | Wert | Bemerkung/Formel */
     const params = (r.params || []).filter((x) => x.label || x.value);
     const hasCalc = r.yield.mode === "pieces" && r.yield.pieceWeight > 0 && calc.pieces != null && calc.total > 0;
-    if (hasCalc) {
+    const hasForms = (calc.forms || []).length > 0 && calc.total > 0;
+    if (hasCalc || hasForms) {
       const cb = root.createDiv("rm-calc");
       const line = (lab, val, note) => {
         const row = cb.createDiv("rm-calc-row");
         row.createDiv({ cls: "rm-calc-label", text: lab });
-        row.createDiv({ cls: "rm-calc-val", text: val });
+        const vc = row.createDiv("rm-calc-val");
+        const dsep = (1.5).toLocaleString(numLocale()).charAt(1) === "," ? "," : ".";
+        const mm = new RegExp("^(-?\\d*)(" + (dsep === "," ? "," : "\\.") + "\\d+)?\\s*(.*)$").exec(String(val));
+        vc.createSpan({ cls: "rm-cv-int", text: mm[1] }); vc.createSpan({ cls: "rm-cv-frac", text: mm[2] || "" }); vc.createSpan({ cls: "rm-cv-unit", text: mm[3] || "" });
         row.createDiv({ cls: "rm-calc-formula rm-muted", text: note || "" });
       };
       const ps = r.yield.pressSize;
       const pn = r.yield.pieceNote || "";
-      if (ps > 0) {
+      if (!hasCalc) { /* nur Formen */ } else if (ps > 0) {
         const pe = r.yield.pieceWeight * ps;
         line(tx("Teigeinlage"), plugin.weightText(pe), pn || tx("je Preß"));
         line(tx("Preßzahl ca."), fmt(calc.pieces / ps, 2) + " " + tx("Preß"), plugin.weightText(calc.total) + " ÷ " + plugin.weightText(pe));
@@ -2131,6 +2166,10 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
         line(tx("Teigeinlage"), fmt(r.yield.pieceWeight, 1) + " g", pn || tx("je Stück"));
         line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), plugin.weightText(calc.total) + " ÷ " + fmt(r.yield.pieceWeight, 1) + " g");
       }
+      (calc.forms || []).forEach((f) => {
+        line(tx("Teigeinlage") + " " + f.name, plugin.weightText(f.weight), tx("je Stück/Form"));
+        line(tx("Stückzahl ca.") + " " + f.name, fmt(f.count, 1) + " " + tx("Stück"), plugin.weightText(calc.total) + " ÷ " + plugin.weightText(f.weight));
+      });
     }
 
     /* Herstellungsdaten: feste Vorlage mit den Gruppen Teig / Backen / Weitere (bei allen Rezepten gleich) */
@@ -2322,6 +2361,7 @@ class DashboardView extends ItemView {
       if (calc.pieces) info.push(tx("ca. ") + fmt(calc.pieces, 1) + tx(" Stk."));
       if (data.yield.mode === "portions" && data.yield.portions) info.push(fmt(data.yield.portions, 1) + tx(" Port."));
       if (data.yield.mode === "trays" && data.yield.portions) info.push(fmt(data.yield.portions, 2) + tx(" Blech") + (data.yield.traySize ? " " + data.yield.traySize : ""));
+      if (calc.unitCount) info.push(tx("ca. ") + fmt(calc.unitCount, 0) + tx(" Stk."));
       if (cost != null) info.push(this.plugin.money(cost));
       b.createDiv({ cls: "rm-muted rm-tile-info", text: info.join(" · ") });
       const act = c.createDiv("rm-tile-actions");
@@ -3077,6 +3117,10 @@ class RecipeEditorView extends ItemView {
     const tn = tnf.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("z. B. 24 Stunden Quellzeit") });
     tn.value = p.totalNote || "";
     tn.oninput = () => { p.totalNote = tn.value; this.scheduleSave(); };
+    const dsf = this.field(cfg, tx("Beschreibung unter der Tabelle (eine Zeile je Zeile)"));
+    const dsi = dsf.createEl("textarea", { cls: "rm-input rm-desc-input", attr: { rows: "3", placeholder: tx("z. B. TA = 200 %") } });
+    dsi.value = p.desc || "";
+    dsi.oninput = () => { p.desc = dsi.value; this.scheduleSave(); };
     const af = this.field(cfg, tx("Alternative zu (Gruppe)"));
     const ai = af.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("z. B. Füllung"), attr: { list: "rm-alt-" + this.listId } });
     ai.value = p.altGroup || "";
@@ -3392,6 +3436,10 @@ class RecipeEditorView extends ItemView {
       pi.value = y.portions ? fmt(y.portions, 2) : "";
       pi.oninput = () => { y.portions = parseNum(pi.value); this.changed(); };
       pi.onchange = () => { pi.value = fmt(y.portions, 2); };
+      const uf = this.field(r2, tx("Stück pro Portion (optional)"));
+      const ui = uf.createEl("input", { cls: "rm-input", type: "text", attr: { inputmode: "decimal" } });
+      ui.value = y.unitPieces ? fmt(y.unitPieces, 0) : "";
+      ui.oninput = () => { y.unitPieces = parseNum(ui.value) || 0; this.changed(); };
     }
 
     if (y.mode === "trays") {
@@ -3424,8 +3472,22 @@ class RecipeEditorView extends ItemView {
         this.changed();
       };
       ni.onchange = () => { ni.value = fmt(y.portions, 2); };
+      const uf = this.field(r2, tx("Stück pro Blech (optional)"));
+      const ui = uf.createEl("input", { cls: "rm-input", type: "text", attr: { inputmode: "decimal" } });
+      ui.value = y.unitPieces ? fmt(y.unitPieces, 0) : "";
+      ui.oninput = () => { y.unitPieces = parseNum(ui.value) || 0; this.changed(); };
+      const uinfo = r2.createDiv({ cls: "rm-hint" });
+      this.updaters.push((c) => uinfo.setText(c.unitCount ? tx("Stückzahl = ") + fmt(c.unitCount, 0) + " " + tx("Stück") : ""));
     }
 
+    const rf = box.createDiv("rm-row");
+    const ff = this.field(rf, tx("Formen mit Teigeinlage (optional): eine Zeile je Form „Name | Gewicht in g“"));
+    const fa = ff.createEl("textarea", { cls: "rm-input rm-desc-input", attr: { rows: "2", placeholder: tx("z. B. Gugelhupfform | 2820") } });
+    fa.value = (y.forms || []).map((f) => f.name + " | " + fmt(f.weight, 1)).join("\n");
+    fa.oninput = () => {
+      y.forms = fa.value.split(/\r?\n/).map((l) => { const i = l.lastIndexOf("|"); return i < 0 ? null : { name: l.slice(0, i).trim(), weight: parseNum(l.slice(i + 1)) }; }).filter((f) => f && f.weight > 0);
+      this.changed();
+    };
     const r3 = box.createDiv("rm-row rm-scale-row");
     const sf = this.field(r3, tx("Alle Mengen mit Faktor multiplizieren"));
     const sin = sf.createEl("input", { cls: "rm-input rm-input-sm", type: "text", value: "2" });
@@ -3457,6 +3519,7 @@ class RecipeEditorView extends ItemView {
       out.push({ key: "total", label: tx("Gesamtgewicht (Rezeptgewicht)") + " [" + wu + "]", cur: c.total / wf });
       if (d.yield.mode === "pieces" && c.pieces != null) out.push({ key: "pieces", label: tx("Stückzahl"), cur: c.pieces });
       if (d.yield.mode === "trays" && d.yield.portions) out.push({ key: "trays", label: tx("Anzahl Bleche"), cur: d.yield.portions });
+      if (c.unitCount) out.push({ key: "unitCount", label: tx("Stückzahl"), cur: c.unitCount });
       if (d.yield.mode === "portions" && d.yield.portions) out.push({ key: "portions", label: tx("Portionen"), cur: d.yield.portions });
       d.parts.forEach((p) => {
         const pc = c.parts[p.id]; if (!pc) return;

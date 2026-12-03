@@ -1,6 +1,9 @@
 # Changelog
 
 ## 1.4.0
+- Moulds with dough weight: a recipe can list several moulds (name | dough weight in g); the piece count per mould is calculated from the recipe weight (e.g. Bundt pan 2.82 kg, loaf tin 0.95 kg). Shown in the recipe view, editable, exported to Excel with formulas.
+- Part description: each part can have a multi-line description below its table (e.g. notes on a pre-ferment). Shown as a formatted block, editable in the part settings, written to the Excel export and the search summary.
+- Piece count for tray and portion recipes: optional "pieces per tray/portion" – the piece count follows the tray count (e.g. 20 pieces per tray × 2 trays = 40), shown in the recipe view, summary, goal seek and Excel export (formula).
 - Sum links: an ingredient row can now reference another part of the recipe (a percentage of its total, optionally minus one ingredient of that part) or the total recipe weight. Typical for dough weights, pre-ferments (sourdough minus starter) and fillings. The Excel export writes these as formulas.
 - A linked ingredient can also be the base of a part (percent mode).
 - Multi-term links: use one ingredient of another part instead of its total, and add or subtract further part totals or ingredients (e.g. dough water = total water − pre-ferment water). Share in percent applies to the result; recalculated on every change and exported as Excel formulas.
