@@ -1943,12 +1943,12 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       const tb = t.createEl("tbody");
       pc.rows.forEach((row) => {
         const tr = tb.createEl("tr");
-        const amountTxt = row.grams != null ? plugin.weightText(row.grams) : fmt(row.amount, 3) + " " + row.unit;
+        const amountTxt = row.grams != null ? (row.grams > 0 ? plugin.weightText(row.grams) : "–") : fmt(row.amount, 3) + " " + row.unit; /* „–“ = ohne Mengenangabe (z. B. Maggi, Salz nach Bedarf) */
         /* eine einheitliche Tabellenform für alle Teile: Zutat | Bemerkung | Menge | % */
         tr.createEl("td", { text: row.ing.name });
         tr.createEl("td", { cls: "rm-muted", text: [row.ing.note || "", pieceTxt(row)].filter(Boolean).join(" · ") });
         tr.createEl("td", { cls: "rm-num", text: amountTxt });
-        if (showPct) tr.createEl("td", { cls: "rm-num rm-muted", text: row.percent != null ? fmt(row.percent, 1) + " %" : "" });
+        if (showPct) tr.createEl("td", { cls: "rm-num rm-muted", text: row.percent != null && row.grams !== 0 ? fmt(row.percent, 1) + " %" : "" });
         if (showCostCol) {
           const miss = costMissingConversion(row, idx);
           tr.createEl("td", { cls: "rm-num rm-muted rm-cost", text: row.cost != null ? plugin.money(row.cost) : miss ? "⚠" : "", attr: miss ? { title: tx("Preis vorhanden, aber nicht umrechenbar – beim Rohstoff „Gewicht pro Stück“ bzw. die passende Einheit eintragen") } : {} });
