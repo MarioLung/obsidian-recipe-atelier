@@ -1927,7 +1927,7 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       const cv = (row.ing.ingId && pidx.get("#" + row.ing.ingId)) || pidx.get(String(row.ing.name || "").trim().toLowerCase());
       if (!cv || !(row.grams > 0)) return "";
       const out = [];
-      if (cv.pw > 0) { const n = row.grams / cv.pw; out.push("≈ " + (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : fmt(n, 1)) + " " + tx("Stück")); }
+      if (cv.pw > 0) { const n = row.grams / cv.pw; out.push(n < 0.5 ? "< 1 " + tx("Stück") : "≈ " + Math.round(n) + " " + tx("Stück")); } /* Stückware nur in ganzen Zahlen */
       if (cv.altName) out.push("≈ " + plugin.weightText(row.grams * cv.altFaktor) + " " + cv.altName);
       return out.join(" · ");
     };
