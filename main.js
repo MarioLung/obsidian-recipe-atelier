@@ -678,6 +678,8 @@ function normalizeRecipe(d) {
 /* ------------------------------------------------------------------ */
 /* Berechnung                                                          */
 /* ------------------------------------------------------------------ */
+/** auf ganze Gramm runden (Halbe nach oben; winziger Zuschlag gegen Gleitkomma-Fehler) */
+const roundG = (x) => Math.round(x + 1e-9);
 function calcRecipe(r, sel) {
   const res = { parts: {}, total: 0 };
   /* Alternativen (Varianten): nur die gewählte (sonst die erste) zählt im Rezeptgewicht */
@@ -738,18 +740,23 @@ function calcRecipe(r, sel) {
       if (bIng && bIng.refPart) { const gb = linkGrams(bIng); if (gb != null) base = gb; }
     }
     const mkRow = (i) => {
-      const g = i.refPart ? linkGrams(i) : null;
-      if (g != null) {
-        if (pct) return { ing: i, unit: "g", amount: g, grams: g, percent: p.baseRef === "ingredient" && i.base ? 100 : base > 0 ? (g / base) * 100 : 0, cost: null, linked: true };
-        return { ing: i, unit: i.unit, amount: g / (unitInfo(i.unit).f || 1), grams: g, percent: null, cost: null, linked: true };
+      /* gerechnet wird in ganzen Gramm: jede Zutat wird auf ganze g gerundet (exact = ungerundeter Wert) */
+      const g0 = i.refPart ? linkGrams(i) : null;
+      if (g0 != null) {
+        const g = roundG(g0);
+        if (pct) return { ing: i, unit: "g", amount: g, grams: g, exact: g0, percent: p.baseRef === "ingredient" && i.base ? 100 : base > 0 ? (g0 / base) * 100 : 0, cost: null, linked: true };
+        return { ing: i, unit: i.unit, amount: g / (unitInfo(i.unit).f || 1), grams: g, exact: g0, percent: null, cost: null, linked: true };
       }
       let percent = i.percent || 0;
       if (pct && p.baseRef === "ingredient" && i.base) percent = 100;
       if (pct) {
-        const g = (base * percent) / 100;
-        return { ing: i, unit: "g", amount: g, grams: g, percent, cost: null };
+        const g0p = (base * percent) / 100, g = roundG(g0p);
+        return { ing: i, unit: "g", amount: g, grams: g, exact: g0p, percent, cost: null };
       }
-      return { ing: i, unit: i.unit, amount: i.amount || 0, grams: toGrams(i.amount, i.unit), percent: null, cost: null };
+      const tg = toGrams(i.amount, i.unit);
+      if (tg == null) return { ing: i, unit: i.unit, amount: i.amount || 0, grams: null, percent: null, cost: null };
+      const gr = roundG(tg);
+      return { ing: i, unit: i.unit, amount: gr / (unitInfo(i.unit).f || 1), grams: gr, exact: tg, percent: null, cost: null };
     };
     const rows = p.ingredients.map((i) => { const rw = mkRow(i); done[i.id] = rw.grams || 0; return rw; });
     let total = rows.reduce((s, x) => s + (x.grams || 0), 0);
@@ -763,10 +770,14 @@ function calcRecipe(r, sel) {
       let t = 0;
       r.parts.forEach((q) => { if (counts(q) && q.id !== p.id) t += calcPart(q).total; });
       const target = p.perPiece * (t / r.yield.pieceWeight);
-      if (total > 0 && target > 0) {
-        const f = target / total;
-        rows.forEach((x) => { x.amount *= f; if (x.grams != null) x.grams *= f; });
-        total = target;
+      const exTot = rows.reduce((s2, x) => s2 + (x.exact != null ? x.exact : x.grams || 0), 0);
+      if (total > 0 && target > 0 && exTot > 0) {
+        const f = target / exTot;
+        rows.forEach((x) => {
+          if (x.grams != null) { x.exact = (x.exact != null ? x.exact : x.grams) * f; x.grams = roundG(x.exact); x.amount = x.grams / (unitInfo(x.unit).f || 1); }
+          else x.amount *= f;
+        });
+        total = rows.reduce((s2, x) => s2 + (x.grams || 0), 0);
         base *= f;
       }
     }
@@ -1155,7 +1166,7 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
     }
     if (o.target) {
       sh.text(o.target, 1, tx("Zielmenge = Gramm je Stück × Stückzahl"), XS.bold); sh.text(o.target, 3, wu);
-      sh.f(o.target, 2, p.perPiece + "*" + STK + "/" + wuf, pc.total / wuf, XS.num3);
+      sh.f(o.target, 2, p.perPiece + "*" + STK + "/" + wuf, pc.rows.reduce((s2, x) => s2 + (x.exact != null ? x.exact : x.grams || 0), 0) / wuf, XS.num3);
     }
     pc.rows.forEach((row, i) => {
       const rr = o.first + i, ing = row.ing;
@@ -1168,7 +1179,8 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
       const linked = ing.refPart && (isTot ? true : L[ing.refPart]);
       const q = linked && !isTot ? data.parts.find((x) => x.id === ing.refPart) : null;
       const extraN = (ing.refTerms || []).length + (ing.refIng ? 1 : 0);
-      const baseStored = pct ? (row.grams || 0) / wuf : row.amount;
+      const exactG = row.exact != null ? row.exact : row.grams || 0;
+      const baseStored = pct ? exactG / wuf : gf ? exactG / gf : row.amount;
       if (linked) {
         /* Ausdruck aus Gliedern: erste Zutat/Summe, − abgezogene Zutat, weitere Glieder (alles in Gramm) */
         const termExpr = (partId, ingId) => {
@@ -1192,21 +1204,21 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
         if (!isTot && ing.refMinus) minus += "-" + termExpr(ing.refPart, ing.refMinus);
         (ing.refTerms || []).forEach((t) => { minus += (t.s < 0 ? "-" : "+") + termExpr(t.part, t.ing); });
         const lp = ing.refPct > 0 && ing.refPct !== 100 ? "*" + ing.refPct + "/100" : "";
-        sh.f(rr, 2, "(" + totExpr + minus + ")" + lp + "/" + (gf || 1), (row.grams || 0) / (gf || 1), XS.num3);
+        sh.f(rr, 2, "(" + totExpr + minus + ")" + lp + "/" + (gf || 1), exactG / (gf || 1), XS.num3);
         sh.text(rr, 6, "⛓ " + (isTot ? tx("Rezeptgewicht") : q.name) + (ing.refIng && q ? " · " + ((q.ingredients.find((x) => x.id === ing.refIng) || {}).name || "") : "") + (extraN > (ing.refIng ? 1 : 0) ? " ±" : "") + (lp ? " " + ing.refPct + " %" : ""), XS.note);
       } else if (pct && o.perPiece) {
         sh.num(rr, 4, row.percent || 0, XS.inPct);
-        sh.f(rr, 2, "$B$" + o.target + "*D" + rr + "/SUM($D$" + o.first + ":$D$" + o.last + ")", (row.grams || 0) / wuf, XS.num3);
+        sh.f(rr, 2, "$B$" + o.target + "*D" + rr + "/SUM($D$" + o.first + ":$D$" + o.last + ")", exactG / wuf, XS.num3);
       } else if (pct) {
         const isBase = p.baseRef === "ingredient" && i === baseIng(p);
         if (isBase) { sh.num(rr, 4, 100, XS.pct); sh.num(rr, 5, pc.base / wuf, XS.input); sh.f(rr, 2, "E" + rr + "*" + FAC, pc.base / wuf, XS.num3); }
-        else { sh.num(rr, 4, row.percent || 0, XS.inPct); sh.f(rr, 2, baseCell + "/100*D" + rr, (row.grams || 0) / wuf, XS.num3); }
+        else { sh.num(rr, 4, row.percent || 0, XS.inPct); sh.f(rr, 2, baseCell + "/100*D" + rr, exactG / wuf, XS.num3); }
       } else {
         sh.num(rr, 5, baseStored, XS.input);
         sh.f(rr, 2, "E" + rr + "*" + FAC, baseStored, XS.num3);
       }
       /* Gramm-Hilfsspalte */
-      if (gf) sh.f(rr, 7, "B" + rr + "*" + gf, row.grams || 0, XS.num1);
+      if (gf) sh.f(rr, 7, "ROUND(B" + rr + "*" + gf + ",0)", row.grams || 0, XS.num1);
       /* Anteil im Mengenmodus / bei verknüpften Zeilen berechnen */
       if ((!pct || linked) && gf) {
         let den = null, dv = 0;
