@@ -1936,20 +1936,15 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       const box = host.createDiv("rm-part-view");
       box.createEl("h3", { text: p.name + (p.perPiece > 0 && !p.inTotal && r.yield.pieceWeight > 0 ? " – " + fmt(p.perPiece, 1) + tx(" g pro Stück") : "") });
       const t = box.createEl("table", { cls: "rm-table" });
-      const showPct = p.mode === "percent" || p.showPercent;
+      const showPct = true; /* alle Teile gleich: Zutat | Bemerkung | Menge | % */
       const tb = t.createEl("tbody");
       pc.rows.forEach((row) => {
         const tr = tb.createEl("tr");
-        const amountTxt = p.mode === "percent" ? plugin.weightText(row.grams) : fmt(row.amount, 3) + " " + row.unit;
-        if (p.mode === "percent") {
-          tr.createEl("td", { text: row.ing.name });
-          tr.createEl("td", { cls: "rm-muted", text: [row.ing.note || "", pieceTxt(row)].filter(Boolean).join(" · ") });
-          tr.createEl("td", { cls: "rm-num", text: amountTxt });
-        } else {
-          tr.createEl("td", { cls: "rm-num", text: amountTxt });
-          tr.createEl("td", { text: row.ing.name });
-          tr.createEl("td", { cls: "rm-muted", text: [row.ing.note || "", pieceTxt(row)].filter(Boolean).join(" · ") });
-        }
+        const amountTxt = row.grams != null ? plugin.weightText(row.grams) : fmt(row.amount, 3) + " " + row.unit;
+        /* eine einheitliche Tabellenform für alle Teile: Zutat | Bemerkung | Menge | % */
+        tr.createEl("td", { text: row.ing.name });
+        tr.createEl("td", { cls: "rm-muted", text: [row.ing.note || "", pieceTxt(row)].filter(Boolean).join(" · ") });
+        tr.createEl("td", { cls: "rm-num", text: amountTxt });
         if (showPct) tr.createEl("td", { cls: "rm-num rm-muted", text: row.percent != null ? fmt(row.percent, 1) + " %" : "" });
         if (showCostCol) {
           const miss = costMissingConversion(row, idx);
@@ -1958,15 +1953,9 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       });
       if (pc.total > 0 && (p.mode === "percent" || p.totalLabel)) {
         const tr = tb.createEl("tr", { cls: "rm-total" });
-        if (p.mode === "percent") {
-          tr.createEl("td", { text: p.totalLabel || tx("Summe") });
-          tr.createEl("td");
-          tr.createEl("td", { cls: "rm-num", text: plugin.weightText(pc.total) });
-        } else {
-          tr.createEl("td", { cls: "rm-num", text: plugin.weightText(pc.total) });
-          tr.createEl("td", { text: p.totalLabel });
-          tr.createEl("td");
-        }
+        tr.createEl("td", { text: p.totalLabel || tx("Summe") });
+        tr.createEl("td");
+        tr.createEl("td", { cls: "rm-num", text: plugin.weightText(pc.total) });
         if (showPct) tr.createEl("td");
         if (showCostCol) tr.createEl("td", { cls: "rm-cost" });
       }

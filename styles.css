@@ -217,3 +217,10 @@ body.is-mobile .rm-edit-table input[type="text"] { height: 36px; }
 .rm-calc-label { font-weight: 600; }
 .rm-calc-val { font-weight: 600; text-align: right; }
 @media (max-width: 520px) { .rm-calc-row { grid-template-columns: 1fr auto; } .rm-calc-formula { grid-column: 1 / -1; } }
+
+/* einheitliche Spalten in allen Teil-Tabellen der Rezeptansicht */
+.rm-part-view .rm-table { table-layout: fixed; width: 100%; }
+.rm-part-view .rm-table td:nth-child(1) { width: 34%; }
+.rm-part-view .rm-table td:nth-child(2) { width: 30%; }
+.rm-part-view .rm-table td:nth-child(3) { width: 20%; }
+.rm-part-view .rm-table td:nth-child(4) { width: 16%; }
