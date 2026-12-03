@@ -1414,7 +1414,12 @@ class RecipeManagerPlugin extends Plugin {
       },
     });
 
-    this.registerMarkdownCodeBlockProcessor("rm-search", (src, el) => { el.empty(); el.addClass("rm-hidden-block"); });
+    this.registerMarkdownCodeBlockProcessor("rm-search", (src, el) => {
+      el.empty(); el.addClass("rm-hidden-block");
+      /* auch den umgebenden Block der Live-Vorschau ausblenden (ohne :has im CSS) */
+      const hide = () => { const p = el.closest(".cm-embed-block, .cm-preview-code-block"); if (p) p.addClass("rm-hidden-block"); };
+      hide(); window.setTimeout(hide, 0); window.setTimeout(hide, 250);
+    });
     this.registerMarkdownCodeBlockProcessor(BLOCK_LANG, (src, el, ctx) => {
       let data;
       try { data = normalizeRecipe(parseBlockSource(src)); } catch (e) { el.createEl("pre", { text: tx("Rezeptdaten ungültig: ") + e.message }); return; }
