@@ -897,9 +897,9 @@ function recipeCost(r, calc, idx, skip) {
 /* Datei-Format                                                        */
 /* ------------------------------------------------------------------ */
 /* Der Datenblock wird als Base64 gespeichert: die Obsidian-Suche findet dann den lesbaren Zusammenfassungs-Kommentar
-   (%% rm-summary … %%) und nicht den JSON-Text. Alte Notizen mit JSON im Block werden weiterhin gelesen. */
+   (Codeblock rm-search, in der Ansicht unsichtbar) und nicht den JSON-Text. Alte Notizen mit JSON im Block werden weiterhin gelesen. */
 const B64_PREFIX = "b64:";
-const SUMMARY_RE = /\n*%% rm-summary[\s\S]*?%%[ \t]*/;
+const SUMMARY_RE = /\n*(?:%% rm-summary[\s\S]*?%%|```rm-search\n[\s\S]*?\n```)[ \t]*/;
 function utf8ToB64(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = "";
@@ -961,7 +961,8 @@ function summaryComment(d) {
   (d.params || []).forEach((x) => { if (x.label || x.value) L.push((x.label || "") + ": " + (x.value || "")); });
   (d.steps || []).forEach((x, i) => { if (x.text) L.push((i + 1) + ". " + x.text); });
   if (d.notes) L.push(d.notes);
-  return "%% rm-summary\n" + L.join("\n").replace(/%%/g, "%") + "\n%%";
+  /* als Codeblock „rm-search“: wird in der Ansicht nicht angezeigt (siehe Prozessor), die Suche findet den Text */
+  return "```rm-search\n" + L.join("\n").replace(/`{3,}/g, "'") + "\n```";
 }
 function extractData(text) {
   const re = new RegExp(FENCE + BLOCK_LANG + "\\n([\\s\\S]*?)\\n" + FENCE);
@@ -1365,6 +1366,7 @@ class RecipeManagerPlugin extends Plugin {
       },
     });
 
+    this.registerMarkdownCodeBlockProcessor("rm-search", (src, el) => { el.empty(); el.addClass("rm-hidden-block"); });
     this.registerMarkdownCodeBlockProcessor(BLOCK_LANG, (src, el, ctx) => {
       let data;
       try { data = normalizeRecipe(parseBlockSource(src)); } catch (e) { el.createEl("pre", { text: tx("Rezeptdaten ungültig: ") + e.message }); return; }

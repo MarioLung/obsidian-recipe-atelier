@@ -234,3 +234,7 @@ body.is-mobile .rm-edit-table input[type="text"] { height: 36px; }
 .rm-tpl-row:last-child { border-bottom: 0; }
 .rm-tpl-label { color: var(--text-muted); }
 .rm-tpl-val { font-weight: 600; white-space: pre-line; }
+
+/* unsichtbare Such-Kurzfassung (Codeblock rm-search) */
+.rm-hidden-block, .block-language-rm-search { display: none; }
+.cm-embed-block:has(.block-language-rm-search), .cm-preview-code-block:has(.block-language-rm-search) { display: none; }
