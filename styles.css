@@ -209,3 +209,11 @@ body.is-mobile .rm-edit-table input[type="text"] { height: 36px; }
 .rm-patt-notes { white-space: pre-line; margin: 8px 0; color: var(--text-muted); }
 .rm-patt-row { display: grid; grid-template-columns: 70px 1fr 1fr 1fr 34px; gap: 6px; margin-bottom: 6px; align-items: center; }
 .rm-patt-head { font-size: var(--font-ui-smaller); color: var(--text-muted); text-transform: uppercase; }
+
+/* Berechnung Teigeinlage / Preßzahl / Stückzahl */
+.rm-calc { margin: 10px 0 4px; border: 1px solid var(--background-modifier-border); border-radius: 8px; overflow: hidden; }
+.rm-calc-row { display: grid; grid-template-columns: 9em 9em 1fr; gap: 10px; padding: 6px 12px; align-items: baseline; border-bottom: 1px solid var(--background-modifier-border); }
+.rm-calc-row:last-child { border-bottom: 0; }
+.rm-calc-label { font-weight: 600; }
+.rm-calc-val { font-weight: 600; text-align: right; }
+@media (max-width: 520px) { .rm-calc-row { grid-template-columns: 1fr auto; } .rm-calc-formula { grid-column: 1 / -1; } }

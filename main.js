@@ -437,6 +437,10 @@ const EN = {
  "Anteil der Summe in %": "Share of the total in %",
   "Statt der Summe nur eine Zutat dieses Teils verwenden": "Use one ingredient of this part instead of the total",
   "Summe des Teils": "Total of the part",
+  "Teigeinlage": "Dough weight",
+  "je Preß": "per press",
+  "je Stück": "per piece",
+  "Preß": "presses",
   "Teigeinlage je Preß": "Dough weight per press",
   "Teigeinlage je Stück": "Dough weight per piece",
   "Stückzahl ca. (Preßzahl × ": "Pieces approx. (presses × ",
@@ -1986,6 +1990,27 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       const g = root.createDiv("rm-grand");
       g.createSpan({ text: r.totalLabel || tx("Gesamt (eingerechnete Teile)") });
       g.createSpan({ cls: "rm-num", text: plugin.weightText(calc.total) });
+    }
+
+    /* Berechnung Teigeinlage → Preßzahl → Stückzahl (wie in der Excel unter der Rezeptur) */
+    if (r.yield.mode === "pieces" && r.yield.pieceWeight > 0 && calc.pieces != null && calc.total > 0) {
+      const cb = root.createDiv("rm-calc");
+      const line = (lab, val, formula) => {
+        const row = cb.createDiv("rm-calc-row");
+        row.createDiv({ cls: "rm-calc-label", text: lab });
+        row.createDiv({ cls: "rm-calc-val", text: val });
+        if (formula) row.createDiv({ cls: "rm-calc-formula rm-muted", text: formula });
+      };
+      const ps = r.yield.pressSize;
+      if (ps > 0) {
+        const pe = r.yield.pieceWeight * ps;
+        line(tx("Teigeinlage"), plugin.weightText(pe), tx("je Preß"));
+        line(tx("Preßzahl ca."), fmt(calc.pieces / ps, 2) + " " + tx("Preß"), plugin.weightText(calc.total) + " ÷ " + plugin.weightText(pe));
+        line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), fmt(calc.pieces / ps, 2) + " × " + fmt(ps, 0));
+      } else {
+        line(tx("Teigeinlage"), fmt(r.yield.pieceWeight, 1) + " g", tx("je Stück"));
+        line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), plugin.weightText(calc.total) + " ÷ " + fmt(r.yield.pieceWeight, 1) + " g");
+      }
     }
 
     /* Parameter */
