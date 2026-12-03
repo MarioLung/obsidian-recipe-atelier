@@ -2965,10 +2965,8 @@ class RecipeEditorView extends ItemView {
     const t = wrap.createEl("table", { cls: "rm-table rm-edit-table" });
     const hr = t.createEl("thead").createEl("tr");
     const heads = [];
-    if (p.baseRef === "ingredient") heads.push(tx("Basis"));
-    heads.push(tx("Zutat"), tx("Notiz"), tx("Menge") + (pct ? " (" + this.plugin.settings.weightUnit + ")" : ""));
-    if (!pct) heads.push(tx("Einheit"));
-    heads.push(tx("Anteil %"));
+    heads.push(p.baseRef === "ingredient" ? tx("Basis") : "");
+    heads.push(tx("Zutat"), tx("Notiz"), tx("Menge"), tx("Einheit"), tx("Anteil %"));
     if (this.plugin.settings.showCost) heads.push(tx("Kosten"));
     heads.push("", "");
     heads.forEach((h) => hr.createEl("th", { text: h }));
@@ -2976,6 +2974,7 @@ class RecipeEditorView extends ItemView {
 
     p.ingredients.forEach((ing, i) => {
       const tr = tb.createEl("tr");
+      if (p.baseRef !== "ingredient") tr.createEl("td", { cls: "rm-center" });
       if (p.baseRef === "ingredient") {
         const td = tr.createEl("td", { cls: "rm-center" });
         const rd = td.createEl("input", { type: "radio", attr: { name: "base-" + p.id } });
@@ -3077,6 +3076,7 @@ class RecipeEditorView extends ItemView {
       amtIn.onchange = () => { amtIn.value = ""; this.refresh(); };
 
       let unitSel = null;
+      if (pct) tr.createEl("td", { cls: "rm-muted", text: this.plugin.settings.weightUnit });
       if (!pct) {
         unitSel = tr.createEl("td").createEl("select", { cls: "dropdown rm-unit" });
         const us = unitChoices();
