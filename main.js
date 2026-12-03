@@ -2030,7 +2030,9 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
     const pidx = plugin.pieceIndex();
     const pieceTxt = (row) => {
       if (row.ing.refPart && !row.ing.refIng) return "";
-      const cv = (row.ing.ingId && pidx.get("#" + row.ing.ingId)) || pidx.get(String(row.ing.name || "").trim().toLowerCase());
+      const cv0 = (row.ing.ingId && pidx.get("#" + row.ing.ingId)) || pidx.get(String(row.ing.name || "").trim().toLowerCase());
+      const own = row.ing.pw > 0 ? row.ing.pw : 0; /* abweichendes Gewicht pro Stück nur in diesem Rezept */
+      const cv = cv0 ? Object.assign({}, cv0, own ? { pw: own } : {}) : own ? { pw: own, altName: "", altFaktor: 0 } : null;
       if (!cv || !(row.grams > 0)) return "";
       const out = [];
       if (cv.pw > 0) { const n = row.grams / cv.pw; out.push(n < 0.5 ? "< 1 " + tx("Stück") : "≈ " + Math.round(n) + " " + tx("Stück")); } /* Stückware nur in ganzen Zahlen */
