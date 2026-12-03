@@ -437,6 +437,13 @@ const EN = {
  "Anteil der Summe in %": "Share of the total in %",
   "Statt der Summe nur eine Zutat dieses Teils verwenden": "Use one ingredient of this part instead of the total",
   "Summe des Teils": "Total of the part",
+  "Teigeinlage je Preß": "Dough weight per press",
+  "Teigeinlage je Stück": "Dough weight per piece",
+  "Stückzahl ca. (Preßzahl × ": "Pieces approx. (presses × ",
+  "Teigeinlage je Preß (g)": "Dough weight per press (g)",
+  "Preßzahl ca. = Gesamtgewicht ÷ Teigeinlage = ": "Presses approx. = total weight ÷ dough weight = ",
+  "Stückzahl ca. = Preßzahl × ": "Pieces approx. = presses × ",
+  "Stückzahl ca. = Gesamtgewicht ÷ Teigeinlage = ": "Pieces approx. = total weight ÷ dough weight = ",
   "Entspricht auch (anderer Rohstoff)": "Also equals (other ingredient)",
   "Zeigt im Rezept die Menge in einem anderen Rohstoff, z. B. Hefe Frisch → Hefe Trocken.": "Shows the amount in another ingredient in the recipe, e.g. fresh yeast → dry yeast.",
   "Umrechnungsfaktor": "Conversion factor",
@@ -1868,8 +1875,14 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
     };
     if (calc.total > 0) stat(r.totalLabel || tx("Gesamtgewicht"), plugin.weightText(calc.total));
     if (r.yield.mode === "pieces" && calc.pieces != null) {
-      stat(tx("Stück à ") + fmt(r.yield.pieceWeight, 1) + " g", tx("ca. ") + fmt(calc.pieces, 1));
-      if (r.yield.pressSize > 0) stat(tx("Preß (à ") + fmt(r.yield.pressSize, 0) + tx(" Stk.)"), fmt(calc.pieces / r.yield.pressSize, 2));
+      if (r.yield.pressSize > 0) {
+        stat(tx("Teigeinlage je Preß"), plugin.weightText(r.yield.pieceWeight * r.yield.pressSize));
+        stat(tx("Preßzahl ca."), fmt(calc.pieces / r.yield.pressSize, 2));
+        stat(tx("Stückzahl ca. (Preßzahl × ") + fmt(r.yield.pressSize, 0) + ")", fmt(calc.pieces, 1));
+      } else {
+        stat(tx("Teigeinlage je Stück"), fmt(r.yield.pieceWeight, 1) + " g");
+        stat(tx("Stückzahl ca."), fmt(calc.pieces, 1));
+      }
       if (calc.bakedPiece) stat(tx("Gebäckgewicht (−") + fmt(r.yield.bakeLoss, 1) + " %)", fmt(calc.bakedPiece, 1) + " g");
     }
     if (r.yield.mode === "portions" && r.yield.portions) stat(tx("Portionen"), fmt(r.yield.portions, 1));
@@ -3158,6 +3171,22 @@ class RecipeEditorView extends ItemView {
       const bli = bl.createEl("input", { cls: "rm-input", type: "text", attr: { inputmode: "decimal", placeholder: "10–25 %" } });
       bli.value = y.bakeLoss ? fmt(y.bakeLoss, 1) : "";
       bli.oninput = () => { y.bakeLoss = parseNum(bli.value); this.changed(); };
+      if (y.pressSize > 0) {
+        const te = this.field(r2, tx("Teigeinlage je Preß (g)"));
+        const tei = te.createEl("input", { cls: "rm-input", type: "text", attr: { inputmode: "decimal" } });
+        tei.oninput = () => { y.pieceWeight = parseNum(tei.value) / y.pressSize; this.changed(); };
+        tei.onchange = () => this.refresh();
+        this.updaters.push((c) => this.setVal(tei, y.pieceWeight ? fmt(y.pieceWeight * y.pressSize, 1) : ""));
+      }
+      const formula = box.createDiv({ cls: "rm-hint" });
+      this.updaters.push((c) => {
+        if (!(y.pieceWeight > 0) || c.pieces == null) return formula.setText("");
+        if (y.pressSize > 0) {
+          const pe = y.pieceWeight * y.pressSize;
+          formula.setText(tx("Preßzahl ca. = Gesamtgewicht ÷ Teigeinlage = ") + this.plugin.weightText(c.total) + " ÷ " + this.plugin.weightText(pe) + " = " + fmt(c.pieces / y.pressSize, 2)
+            + " · " + tx("Stückzahl ca. = Preßzahl × ") + fmt(y.pressSize, 0) + " = " + fmt(c.pieces, 1));
+        } else formula.setText(tx("Stückzahl ca. = Gesamtgewicht ÷ Teigeinlage = ") + this.plugin.weightText(c.total) + " ÷ " + fmt(y.pieceWeight, 1) + " g = " + fmt(c.pieces, 1));
+      });
       const info = box.createDiv({ cls: "rm-hint" });
       this.updaters.push((c) => {
         const parts = [];
