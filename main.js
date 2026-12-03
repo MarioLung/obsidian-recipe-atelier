@@ -437,6 +437,9 @@ const EN = {
  "Anteil der Summe in %": "Share of the total in %",
   "Statt der Summe nur eine Zutat dieses Teils verwenden": "Use one ingredient of this part instead of the total",
   "Summe des Teils": "Total of the part",
+  "Umbenennen nicht möglich: ": "Rename not possible: ",
+  "Umbenennen nicht möglich": "Rename not possible",
+  "Es gibt schon ein Rezept mit diesem Namen.": "A recipe with this name already exists.",
   "Rezepte für die Suche optimieren": "Optimize recipes for search",
   " Rezepte umgestellt": " recipes converted",
   "Weitere Angaben": "More details",
@@ -1545,6 +1548,21 @@ class RecipeManagerPlugin extends Plugin {
     if (this.settings.subFolders && sub && safeName(sub)) p += "/" + safeName(sub);
     return normalizePath(p);
   }
+  /** Umbenennen; auf Dateisystemen ohne Groß-/Kleinschreibung (und z. B. ß = ss) über einen Zwischennamen */
+  async renameSafe(file, np) {
+    const orig = file.path;
+    try { await this.app.fileManager.renameFile(file, np); return true; } catch (e) { /* ggf. gleicher Name für das Dateisystem */ }
+    const tmp = normalizePath(file.parent.path + "/rm-umbenennen-" + Date.now().toString(36) + ".md");
+    try {
+      await this.app.fileManager.renameFile(file, tmp);
+      await this.app.fileManager.renameFile(file, np);
+      return true;
+    } catch (e2) {
+      try { if (file.path !== orig) await this.app.fileManager.renameFile(file, orig); } catch (e3) { /* bleibt unter dem Zwischennamen */ }
+      new Notice(tx("Umbenennen nicht möglich: ") + e2.message);
+      return false;
+    }
+  }
   /** Rezeptdatei in den Ordner seines Bereichs (und Unterbereichs) verschieben */
   async moveToCategoryFolder(file, category, sub) {
     const dir = this.categoryFolder(category, sub);
@@ -1849,8 +1867,9 @@ class RecipeManagerPlugin extends Plugin {
     if (file) {
       if (file.basename !== name) {
         const np = normalizePath(file.parent.path + "/" + name + ".md");
-        if (this.app.vault.getAbstractFileByPath(np)) throw new Error(tx("Rohstoff existiert bereits"));
-        await this.app.fileManager.renameFile(file, np);
+        const ex = this.app.vault.getAbstractFileByPath(np);
+        if (ex && ex !== file) throw new Error(tx("Rohstoff existiert bereits"));
+        if (!(await this.renameSafe(file, np))) throw new Error(tx("Umbenennen nicht möglich"));
       }
     } else {
       await this.ensureFolder(this.settings.ingredientFolder);
@@ -2828,7 +2847,9 @@ class RecipeEditorView extends ItemView {
       const nn = safeName(d.title);
       if (nn && nn !== this.file.basename) {
         const np = normalizePath(this.file.parent.path + "/" + nn + ".md");
-        if (!this.app.vault.getAbstractFileByPath(np)) await this.app.fileManager.renameFile(this.file, np);
+        const other = this.app.vault.getAbstractFileByPath(np);
+        if (!other || other === this.file) await this.plugin.renameSafe(this.file, np);
+        else new Notice(tx("Es gibt schon ein Rezept mit diesem Namen."));
       }
     };
 
