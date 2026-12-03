@@ -7,6 +7,7 @@
 - PATT program (retarder-proofer): collecting step, stages S0 – S4 (or more) with time, temperature and humidity, notes and a photo of the settings; shown as a table, editable, exported to Excel and included in export/import.
 - Links can also reference rows above in the same part and the base (100 %) of a part (e.g. starter = 8 % of total flour).
 - Piece conversion: ingredients with a weight per piece (e.g. egg 50 g, yolk 20 g) show "≈ n pieces" next to the amount in the recipe view.
+- Ingredient conversion: an ingredient can show its amount in another ingredient (e.g. fresh yeast → dry yeast, factor 0.333) in the recipe view.
 - New part option "Exclude from cost" for breakdowns of a total recipe, so costs are not counted twice.
 
 ## 1.3.0
