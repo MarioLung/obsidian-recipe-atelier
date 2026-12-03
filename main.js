@@ -437,6 +437,7 @@ const EN = {
  "Anteil der Summe in %": "Share of the total in %",
   "Statt der Summe nur eine Zutat dieses Teils verwenden": "Use one ingredient of this part instead of the total",
   "Summe des Teils": "Total of the part",
+  "Bemerkung": "Note",
   "Bemerkung zur Summenzeile": "Note for the total row",
   "z. B. 24 Stunden Quellzeit": "e.g. 24 hours soaking time",
   "Teigeinlage": "Dough weight",
@@ -1192,7 +1193,7 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
   sh.text(yr, 1, tx("Zielwertsuche in Excel: Daten → Was-wäre-wenn-Analyse → Zielwertsuche – Zielzelle: Stückzahl bzw. Rezeptgewicht, veränderbare Zelle: B4. Einfacher: Wunschwert in B5 eintragen."), XS.note); yr += 2;
   if ((data.params || []).filter((x) => x.label || x.value).length) {
     sh.text(yr, 1, tx("Parameter"), XS.bold); yr++;
-    data.params.forEach((x) => { if (x.label || x.value) { sh.text(yr, 1, x.label); sh.text(yr, 2, x.value); yr++; } });
+    data.params.forEach((x) => { if (x.label || x.value) { sh.text(yr, 1, x.label); sh.text(yr, 2, x.value); if (x.note) sh.text(yr, 3, x.note); yr++; } });
     yr++;
   }
   if (data.patt && ((data.patt.stages || []).length || data.patt.collect || data.patt.notes)) {
@@ -1986,36 +1987,30 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       g.createSpan({ cls: "rm-num", text: plugin.weightText(calc.total) });
     }
 
-    /* Berechnung Teigeinlage → Preßzahl → Stückzahl (wie in der Excel unter der Rezeptur) */
-    if (r.yield.mode === "pieces" && r.yield.pieceWeight > 0 && calc.pieces != null && calc.total > 0) {
+    /* Kennwerte als eine Tabelle: Text | Wert (mit Formel) | Bemerkung – Berechnung Teigeinlage → Preßzahl → Stückzahl, danach die Parameter */
+    const params = (r.params || []).filter((x) => x.label || x.value);
+    const hasCalc = r.yield.mode === "pieces" && r.yield.pieceWeight > 0 && calc.pieces != null && calc.total > 0;
+    if (hasCalc || params.length) {
       const cb = root.createDiv("rm-calc");
-      const line = (lab, val, formula) => {
+      const line = (lab, val, note) => {
         const row = cb.createDiv("rm-calc-row");
         row.createDiv({ cls: "rm-calc-label", text: lab });
         row.createDiv({ cls: "rm-calc-val", text: val });
-        if (formula) row.createDiv({ cls: "rm-calc-formula rm-muted", text: formula });
+        row.createDiv({ cls: "rm-calc-formula rm-muted", text: note || "" });
       };
-      const ps = r.yield.pressSize;
-      if (ps > 0) {
-        const pe = r.yield.pieceWeight * ps;
-        line(tx("Teigeinlage"), plugin.weightText(pe), tx("je Preß"));
-        line(tx("Preßzahl ca."), fmt(calc.pieces / ps, 2) + " " + tx("Preß"), plugin.weightText(calc.total) + " ÷ " + plugin.weightText(pe));
-        line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), fmt(calc.pieces / ps, 2) + " × " + fmt(ps, 0));
-      } else {
-        line(tx("Teigeinlage"), fmt(r.yield.pieceWeight, 1) + " g", tx("je Stück"));
-        line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), plugin.weightText(calc.total) + " ÷ " + fmt(r.yield.pieceWeight, 1) + " g");
+      if (hasCalc) {
+        const ps = r.yield.pressSize;
+        if (ps > 0) {
+          const pe = r.yield.pieceWeight * ps;
+          line(tx("Teigeinlage"), plugin.weightText(pe), tx("je Preß"));
+          line(tx("Preßzahl ca."), fmt(calc.pieces / ps, 2) + " " + tx("Preß"), plugin.weightText(calc.total) + " ÷ " + plugin.weightText(pe));
+          line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), fmt(calc.pieces / ps, 2) + " × " + fmt(ps, 0));
+        } else {
+          line(tx("Teigeinlage"), fmt(r.yield.pieceWeight, 1) + " g", tx("je Stück"));
+          line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), plugin.weightText(calc.total) + " ÷ " + fmt(r.yield.pieceWeight, 1) + " g");
+        }
       }
-    }
-
-    /* Parameter */
-    const params = (r.params || []).filter((x) => x.label || x.value);
-    if (params.length) {
-      const pb = root.createDiv("rm-params");
-      params.forEach((x) => {
-        const c = pb.createDiv("rm-param");
-        c.createDiv({ cls: "rm-param-label", text: x.label });
-        c.createDiv({ cls: "rm-param-value", text: x.value });
-      });
+      params.forEach((x) => line(x.label, x.value, x.note));
     }
 
     /* PATT-Programm (Gärunterbrechung) */
@@ -3369,6 +3364,8 @@ class RecipeEditorView extends ItemView {
       l.value = x.label || ""; l.oninput = () => { x.label = l.value; this.scheduleSave(); };
       const v = r.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("Wert (z. B. 230 °C, 35 Min.)") });
       v.value = x.value || ""; v.oninput = () => { x.value = v.value; this.scheduleSave(); };
+      const nt = r.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("Bemerkung") });
+      nt.value = x.note || ""; nt.oninput = () => { x.note = nt.value; this.scheduleSave(); };
       const b = r.createEl("button", { cls: "rm-icon-btn", attr: { "aria-label": tx("Entfernen") } });
       setIcon(b, "x");
       b.onclick = () => { d.params.splice(i, 1); this.scheduleSave(); this.render(); };

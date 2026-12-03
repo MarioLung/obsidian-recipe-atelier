@@ -122,7 +122,7 @@
 .rm-table-wrap { overflow-x: auto; }
 .rm-part-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 .rm-part-total { display: flex; gap: 10px; align-items: baseline; }
-.rm-param-row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; margin-bottom: 6px; }
+.rm-param-row { display: grid; grid-template-columns: 1fr 1.4fr 1.4fr auto; gap: 8px; margin-bottom: 6px; }
 .rm-params-edit { margin-bottom: 8px; }
 .rm-yield { border: 1px solid var(--background-modifier-border); border-radius: 14px; padding: 14px 16px; background: var(--background-secondary); }
 .rm-scale-row { margin-top: 6px; }
@@ -167,7 +167,7 @@ body.is-mobile .rm-tile-actions { display: flex; }
   .rm-stats .rm-stat { min-width: 90px; }
   .rm-edit-table { min-width: 640px; }
   .rm-part-cfg .rm-field { flex: 1 1 100%; }
-  .rm-param-row { grid-template-columns: 1fr 1fr auto; }
+  .rm-param-row { grid-template-columns: 1fr 1fr auto; } .rm-param-row > input:nth-of-type(3) { grid-column: 1 / -1; }
   .rm-ed-bar { flex-wrap: wrap; gap: 6px; }
   .rm-editor input.rm-title-input[type="text"] { font-size: 1.5em; }
   .rm-table-wrap { -webkit-overflow-scrolling: touch; }
@@ -212,7 +212,7 @@ body.is-mobile .rm-edit-table input[type="text"] { height: 36px; }
 
 /* Berechnung Teigeinlage / Preßzahl / Stückzahl */
 .rm-calc { margin: 10px 0 4px; border: 1px solid var(--background-modifier-border); border-radius: 8px; overflow: hidden; }
-.rm-calc-row { display: grid; grid-template-columns: 9em 9em 1fr; gap: 10px; padding: 6px 12px; align-items: baseline; border-bottom: 1px solid var(--background-modifier-border); }
+.rm-calc-row { display: grid; grid-template-columns: 11em minmax(9em, 1.3fr) 1fr; gap: 10px; padding: 6px 12px; align-items: baseline; border-bottom: 1px solid var(--background-modifier-border); }
 .rm-calc-row:last-child { border-bottom: 0; }
 .rm-calc-label { font-weight: 600; }
 .rm-calc-val { font-weight: 600; text-align: right; }
