@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+- Sum links: an ingredient row can now reference another part of the recipe (a percentage of its total, optionally minus one ingredient of that part) or the total recipe weight. Typical for dough weights, pre-ferments (sourdough minus starter) and fillings. The Excel export writes these as formulas.
+- A linked ingredient can also be the base of a part (percent mode).
+- Multi-term links: use one ingredient of another part instead of its total, and add or subtract further part totals or ingredients (e.g. dough water = total water − pre-ferment water). Share in percent applies to the result; recalculated on every change and exported as Excel formulas.
+- PATT program (retarder-proofer): collecting step, stages S0 – S4 (or more) with time, temperature and humidity, notes and a photo of the settings; shown as a table, editable, exported to Excel and included in export/import.
+- Links can also reference rows above in the same part and the base (100 %) of a part (e.g. starter = 8 % of total flour).
+- New part option "Exclude from cost" for breakdowns of a total recipe, so costs are not counted twice.
+
 ## 1.3.0
 - Areas and subareas (editable in the settings) with sub-folders, plus tags with suggestions; the dashboard filters by area, subarea and tag.
 - Tray sizes and pans: choose from a list (editable, with a factor); changing the size rescales all amounts.

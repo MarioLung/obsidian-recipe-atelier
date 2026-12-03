@@ -198,3 +198,14 @@ body.is-mobile .rm-edit-table input[type="text"] { height: 36px; }
 .rm-goal { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--background-modifier-border); }
 .rm-goal-sel { max-width: 420px; }
 .rm-goal-cur { white-space: nowrap; }
+
+/* PATT-Programm */
+.rm-patt-wrap { overflow-x: auto; margin: 8px 0; }
+.rm-patt { border-collapse: collapse; width: 100%; min-width: 420px; }
+.rm-patt th, .rm-patt td { border: 1px solid var(--background-modifier-border); padding: 6px 10px; text-align: center; }
+.rm-patt th { background: var(--background-secondary); font-weight: 600; }
+.rm-patt th.rm-patt-lab { text-align: left; }
+.rm-patt-collect { margin: 4px 0 8px; }
+.rm-patt-notes { white-space: pre-line; margin: 8px 0; color: var(--text-muted); }
+.rm-patt-row { display: grid; grid-template-columns: 70px 1fr 1fr 1fr 34px; gap: 6px; margin-bottom: 6px; align-items: center; }
+.rm-patt-head { font-size: var(--font-ui-smaller); color: var(--text-muted); text-transform: uppercase; }

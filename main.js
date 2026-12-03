@@ -432,7 +432,32 @@ const EN = {
  "Tags": "Tags",
  "Rezeptgewicht (kg)": "Recipe weight (kg)",
  "Materialkosten €": "Material cost €",
- "Rezepte als Excel exportieren …": "Export recipes to Excel…"
+ "Rezepte als Excel exportieren …": "Export recipes to Excel…",
+ "Rezeptgewicht (gesamt, ohne diesen Teil)": "Recipe weight (all, without this part)",
+ "Anteil der Summe in %": "Share of the total in %",
+  "Statt der Summe nur eine Zutat dieses Teils verwenden": "Use one ingredient of this part instead of the total",
+  "Summe des Teils": "Total of the part",
+  "PATT-Programm (Gärunterbrechung)": "Retarder-proofer (PATT) program",
+  "PATT-Programm anlegen (S0 – S4)": "Add PATT program (S0 – S4)",
+  "PATT-Programm entfernen": "Remove PATT program",
+  "Sammeln": "Collecting",
+  "z. B. + 8 °C und 85 % Feuchte": "e.g. + 8 °C and 85 % humidity",
+  "Stufe": "Stage",
+  "Zeit": "Time",
+  "Temperatur": "Temperature",
+  "Feuchte": "Humidity",
+  "Hinweise zum PATT (z. B. Endzeit, Stehzeiten)": "PATT notes (e.g. end time, standing times)",
+  "Foto der Einstellung": "Photo of the settings",
+  "diese Teile, Zeilen darüber": "this part, rows above",
+  "Basis (100 %) des Teils": "Base (100 %) of the part",
+  "Nicht in die Kosten einrechnen": "Exclude from cost",
+  "Für Aufteilungen eines Gesamtrezepts (z. B. Sauerteig, Teig), damit die Kosten nicht doppelt zählen": "For breakdowns of a total recipe (e.g. sourdough, dough) so costs are not counted twice",
+  "Glied entfernen": "Remove term",
+  "Weiteres Glied (+/−) hinzufügen": "Add another term (+/−)",
+ "% der Summe": "% of the total",
+ "Eine Zutat dieses Teils von der Summe abziehen": "Subtract one ingredient of this part from the total",
+ "− nichts abziehen": "− subtract nothing",
+ "Rezeptgewicht": "Recipe weight"
 };
 /** Schlüssel sind die deutschen Texte; bei Englisch wird übersetzt. */
 const tx = (k) => (LANG === "de" ? k : EN[k] !== undefined ? EN[k] : k);
@@ -573,7 +598,7 @@ function toGrams(amount, unit) {
 /* Datenmodell                                                         */
 /* ------------------------------------------------------------------ */
 function newIng(extra) {
-  return Object.assign({ id: uid(), name: "", amount: 0, unit: "g", percent: 0, base: false, note: "" }, extra || {});
+  return Object.assign({ id: uid(), name: "", amount: 0, unit: "g", percent: 0, base: false, note: "", refPart: "", refPct: 100, refMinus: "", refIng: "", refTerms: [] }, extra || {});
 }
 function newPart(name, mode) {
   const p = {
@@ -616,6 +641,7 @@ function normalizeRecipe(d) {
     return np;
   });
   r.params = (d && d.params) || [];
+  r.patt = d && d.patt ? Object.assign({ collect: "", stages: [], notes: "", photo: "" }, d.patt, { stages: ((d.patt.stages) || []).map((x) => Object.assign({ name: "", time: "", temp: "", humidity: "" }, x)) }) : null;
   r.steps = (d && d.steps) || [];
   r.tags = (d && d.tags) || [];
   return r;
@@ -632,6 +658,40 @@ function calcRecipe(r) {
     if (visiting[p.id]) return { base: 0, rows: [], total: 0 };
     visiting[p.id] = true;
     const pct = p.mode === "percent";
+    /* Summen-Verknüpfung einer Zutat: Teil-Summe (oder Rezeptgewicht) × Anteil % − optional eine Zutat dieses Teils */
+    const done = {}; /* bereits berechnete Zeilen dieses Teils (Gramm), für Verweise auf Zeilen darüber */
+    const refGrams = (q, ingId) => {
+      if (q.id === p.id) return ingId === "__base__" ? base : ingId ? done[ingId] || 0 : null;
+      const c = calcPart(q);
+      if (!ingId) return c.total;
+      if (ingId === "__base__") return c.base || 0;
+      const rr = c.rows.find((x) => x.ing.id === ingId);
+      return rr && rr.grams ? rr.grams : 0;
+    };
+    const linkGrams = (i) => {
+      if (!i.refPart) return null;
+      let g = 0;
+      if (i.refPart === "__total__") {
+        r.parts.forEach((x) => { if (x.inTotal && x.id !== p.id) g += calcPart(x).total; });
+      } else {
+        const q = r.parts.find((x) => x.id === i.refPart);
+        if (!q) return null;
+        const v = refGrams(q, i.refIng || "");
+        if (v == null) return null;
+        g = v;
+        if (i.refMinus) g -= refGrams(q, i.refMinus) || 0;
+      }
+      /* weitere Glieder: + / − Teilsumme, Zutat oder Basis eines Teils (oder Rezeptgewicht) */
+      (i.refTerms || []).forEach((t) => {
+        const sg = t.s < 0 ? -1 : 1;
+        if (t.part === "__total__") { r.parts.forEach((x) => { if (x.inTotal && x.id !== p.id) g += sg * calcPart(x).total; }); return; }
+        const q2 = r.parts.find((x) => x.id === t.part);
+        if (!q2) return;
+        const v2 = refGrams(q2, t.ing || "");
+        if (v2 != null) g += sg * v2;
+      });
+      return (g * (i.refPct > 0 ? i.refPct : 100)) / 100;
+    };
     let base = 0;
     if (p.baseRef === "part") {
       const q = r.parts.find((x) => x.id === p.basePartId && x.id !== p.id);
@@ -642,11 +702,14 @@ function calcRecipe(r) {
     } else {
       base = p.baseAmount || 0;
     }
-    const rows = p.ingredients.map((i) => {
-      const q0 = i.refPart && i.refPart !== p.id ? r.parts.find((x) => x.id === i.refPart) : null;
-      if (q0) {
-        const g = calcPart(q0).total;
-        if (pct) return { ing: i, unit: "g", amount: g, grams: g, percent: base > 0 ? (g / base) * 100 : 0, cost: null, linked: true };
+    if (p.baseRef === "ingredient") {
+      const bIng = p.ingredients.find((i) => i.base);
+      if (bIng && bIng.refPart) { const gb = linkGrams(bIng); if (gb != null) base = gb; }
+    }
+    const mkRow = (i) => {
+      const g = i.refPart ? linkGrams(i) : null;
+      if (g != null) {
+        if (pct) return { ing: i, unit: "g", amount: g, grams: g, percent: p.baseRef === "ingredient" && i.base ? 100 : base > 0 ? (g / base) * 100 : 0, cost: null, linked: true };
         return { ing: i, unit: i.unit, amount: g / (unitInfo(i.unit).f || 1), grams: g, percent: null, cost: null, linked: true };
       }
       let percent = i.percent || 0;
@@ -656,7 +719,8 @@ function calcRecipe(r) {
         return { ing: i, unit: "g", amount: g, grams: g, percent, cost: null };
       }
       return { ing: i, unit: i.unit, amount: i.amount || 0, grams: toGrams(i.amount, i.unit), percent: null, cost: null };
-    });
+    };
+    const rows = p.ingredients.map((i) => { const rw = mkRow(i); done[i.id] = rw.grams || 0; return rw; });
     let total = rows.reduce((s, x) => s + (x.grams || 0), 0);
     if (!pct) {
       const ref = p.baseRef === "total" || !base ? total : base;
@@ -762,6 +826,7 @@ function convertPartMode(r, p, mode, unit) {
 
 /* Kosten */
 function lineCost(row, idx) {
+  if (row.ing.refPart && !row.ing.refIng && !(row.ing.refTerms && row.ing.refTerms.length)) return null;
   const name = (row.ing.name || "").trim().toLowerCase();
   const info = (row.ing.ingId && idx.get("#" + row.ing.ingId)) || (name && idx.get(name));
   if (!info) return null;
@@ -796,6 +861,7 @@ function recipeCost(r, calc, idx, skip) {
   skip = skip || altSkipIds(r, {});
   r.parts.forEach((p) => {
     if (skip[p.id]) return;
+    if (p.noCost) { calc.parts[p.id].rows.forEach((row) => { row.cost = null; }); return; }
     calc.parts[p.id].rows.forEach((row) => {
       row.cost = lineCost(row, idx);
       if (row.cost != null) { total += row.cost; any = true; }
@@ -998,12 +1064,36 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
       sh.text(rr, 3, unit);
       if (ing.note) sh.text(rr, 6, ing.note);
       const gf = unitInfo(unit).f;
-      const linked = ing.refPart && L[ing.refPart];
-      const q = linked ? data.parts.find((x) => x.id === ing.refPart) : null;
+      const isTot = ing.refPart === "__total__";
+      const linked = ing.refPart && (isTot ? true : L[ing.refPart]);
+      const q = linked && !isTot ? data.parts.find((x) => x.id === ing.refPart) : null;
+      const extraN = (ing.refTerms || []).length + (ing.refIng ? 1 : 0);
       const baseStored = pct ? (row.grams || 0) / wuf : row.amount;
       if (linked) {
-        sh.f(rr, 2, "B" + linked.total + "*1000/" + (gf || 1), (calc.parts[q.id].total) / (gf || 1), XS.num3);
-        sh.text(rr, 6, "⛓ " + q.name, XS.note);
+        /* Ausdruck aus Gliedern: erste Zutat/Summe, − abgezogene Zutat, weitere Glieder (alles in Gramm) */
+        const termExpr = (partId, ingId) => {
+          if (partId === "__total__") {
+            const others = data.parts.filter((x) => x.inTotal && x.id !== p.id);
+            return others.length ? "(" + others.map((x) => "B" + L[x.id].total).join("+") + ")*1000" : "0";
+          }
+          const qq = data.parts.find((x) => x.id === partId);
+          if (!qq || !L[qq.id]) return "0";
+          if (ingId === "__base__") {
+            const lq = L[qq.id];
+            if (qq.mode !== "percent") return "0";
+            if (qq.baseRef === "ingredient") { const bq = qq.ingredients.findIndex((x) => x.base); return "G" + (lq.first + (bq >= 0 ? bq : 0)); }
+            return lq.bezug ? "B" + lq.bezug + "*" + wuf : "0";
+          }
+          if (ingId) { const mi = qq.ingredients.findIndex((x) => x.id === ingId); return mi >= 0 ? "G" + (L[qq.id].first + mi) : "0"; }
+          if (qq.id === p.id) return "0";
+          return "B" + L[qq.id].total + "*1000";
+        };
+        let totExpr = termExpr(ing.refPart, isTot ? "" : ing.refIng), minus = "";
+        if (!isTot && ing.refMinus) minus += "-" + termExpr(ing.refPart, ing.refMinus);
+        (ing.refTerms || []).forEach((t) => { minus += (t.s < 0 ? "-" : "+") + termExpr(t.part, t.ing); });
+        const lp = ing.refPct > 0 && ing.refPct !== 100 ? "*" + ing.refPct + "/100" : "";
+        sh.f(rr, 2, "(" + totExpr + minus + ")" + lp + "/" + (gf || 1), (row.grams || 0) / (gf || 1), XS.num3);
+        sh.text(rr, 6, "⛓ " + (isTot ? tx("Rezeptgewicht") : q.name) + (ing.refIng && q ? " · " + ((q.ingredients.find((x) => x.id === ing.refIng) || {}).name || "") : "") + (extraN > (ing.refIng ? 1 : 0) ? " ±" : "") + (lp ? " " + ing.refPct + " %" : ""), XS.note);
       } else if (pct && o.perPiece) {
         sh.num(rr, 4, row.percent || 0, XS.inPct);
         sh.f(rr, 2, "$B$" + o.target + "*D" + rr + "/SUM($D$" + o.first + ":$D$" + o.last + ")", (row.grams || 0) / wuf, XS.num3);
@@ -1028,7 +1118,7 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
       }
       /* Preis und Kosten */
       const name = String(ing.name || "").trim().toLowerCase();
-      const info = ing.refPart ? null : (ing.ingId && idx.get("#" + ing.ingId)) || (name && idx.get(name)) || null;
+      const info = p.noCost || (ing.refPart && !ing.refIng && !(ing.refTerms && ing.refTerms.length)) ? null : (ing.ingId && idx.get("#" + ing.ingId)) || (name && idx.get(name)) || null;
       if (info) {
         let H = null, formula = null;
         if (row.grams != null) {
@@ -1085,6 +1175,16 @@ function buildRecipeSheet(sh, plugin, data, idx, tocName) {
   if ((data.params || []).filter((x) => x.label || x.value).length) {
     sh.text(yr, 1, tx("Parameter"), XS.bold); yr++;
     data.params.forEach((x) => { if (x.label || x.value) { sh.text(yr, 1, x.label); sh.text(yr, 2, x.value); yr++; } });
+    yr++;
+  }
+  if (data.patt && ((data.patt.stages || []).length || data.patt.collect || data.patt.notes)) {
+    sh.text(yr, 1, tx("PATT-Programm (Gärunterbrechung)"), XS.bold); yr++;
+    if (data.patt.collect) { sh.text(yr, 1, tx("Sammeln")); sh.text(yr, 2, data.patt.collect); yr++; }
+    if ((data.patt.stages || []).length) {
+      [tx("Stufe"), tx("Zeit"), tx("Temperatur"), tx("Feuchte")].forEach((h, i) => sh.text(yr, i + 1, h, XS.head)); yr++;
+      data.patt.stages.forEach((x) => { sh.text(yr, 1, x.name || ""); sh.text(yr, 2, x.time || ""); sh.text(yr, 3, x.temp || ""); sh.text(yr, 4, x.humidity || ""); yr++; });
+    }
+    if (data.patt.notes) { sh.text(yr, 1, data.patt.notes); yr++; }
     yr++;
   }
   if ((data.steps || []).some((x) => x.text)) {
@@ -1413,6 +1513,7 @@ class RecipeManagerPlugin extends Plugin {
       bundle.recipes.push({ name: f.basename, category: data.category, subcategory: data.subcategory || "", content: text });
       if (data.photo) imgs.add(data.photo);
       (data.steps || []).forEach((st) => st.photo && imgs.add(st.photo));
+      if (data.patt && data.patt.photo) imgs.add(data.patt.photo);
       data.parts.forEach((p) => p.ingredients.forEach((i) => { if (i.name && !i.refPart) names.add(i.name.trim().toLowerCase()); }));
     }
     if (opts.ingredients || opts.allIngredients) {
@@ -1857,6 +1958,25 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
         c.createDiv({ cls: "rm-param-label", text: x.label });
         c.createDiv({ cls: "rm-param-value", text: x.value });
       });
+    }
+
+    /* PATT-Programm (Gärunterbrechung) */
+    const pt = r.patt;
+    if (pt && ((pt.stages || []).length || pt.collect || pt.notes || pt.photo)) {
+      root.createEl("h3", { text: tx("PATT-Programm (Gärunterbrechung)") });
+      if (pt.collect) { const cl = root.createDiv("rm-patt-collect"); cl.createSpan({ cls: "rm-param-label", text: tx("Sammeln") + ": " }); cl.createSpan({ text: pt.collect }); }
+      if ((pt.stages || []).length) {
+        const wrap = root.createDiv("rm-patt-wrap");
+        const tb = wrap.createEl("table", { cls: "rm-patt" });
+        const hr = tb.createEl("tr"); hr.createEl("th", { text: "" });
+        pt.stages.forEach((x) => hr.createEl("th", { text: x.name }));
+        [["time", tx("Zeit")], ["temp", tx("Temperatur")], ["humidity", tx("Feuchte")]].forEach(([k, lab]) => {
+          const tr = tb.createEl("tr"); tr.createEl("th", { cls: "rm-patt-lab", text: lab });
+          pt.stages.forEach((x) => tr.createEl("td", { text: x[k] || "" }));
+        });
+      }
+      if (pt.notes) root.createDiv({ cls: "rm-patt-notes", text: pt.notes });
+      if (pt.photo && plugin.imgSrc(pt.photo)) root.createEl("img", { cls: "rm-step-img" }).src = plugin.imgSrc(pt.photo);
     }
 
     /* Schritte */
@@ -2617,6 +2737,10 @@ class RecipeEditorView extends ItemView {
     el.createEl("h2", { text: tx("Backen / Herstellung – Parameter") });
     this.renderParams(el);
 
+    /* PATT */
+    el.createEl("h2", { text: tx("PATT-Programm (Gärunterbrechung)") });
+    this.renderPatt(el);
+
     /* Schritte */
     el.createEl("h2", { text: tx("Herstellungsschritte") });
     this.renderSteps(el);
@@ -2764,6 +2888,11 @@ class RecipeEditorView extends ItemView {
     cb1.checked = p.inTotal;
     c1.createSpan({ text: tx("In Gesamtgewicht einrechnen") });
     cb1.onchange = () => { p.inTotal = cb1.checked; this.scheduleSave(); this.render(); };
+    const c3 = of.createEl("label", { cls: "rm-check", attr: { title: tx("Für Aufteilungen eines Gesamtrezepts (z. B. Sauerteig, Teig), damit die Kosten nicht doppelt zählen") } });
+    const cb3 = c3.createEl("input", { type: "checkbox" });
+    cb3.checked = !!p.noCost;
+    c3.createSpan({ text: tx("Nicht in die Kosten einrechnen") });
+    cb3.onchange = () => { p.noCost = cb3.checked; this.scheduleSave(); this.render(); };
     if (!pct) {
       const c2 = of.createEl("label", { cls: "rm-check" });
       const cb2 = c2.createEl("input", { type: "checkbox" });
@@ -2802,9 +2931,66 @@ class RecipeEditorView extends ItemView {
       const nameTd = tr.createEl("td");
       if (ing.refPart) {
         const ps = nameTd.createEl("select", { cls: "dropdown rm-input" });
-        d.parts.filter((x) => x.id !== p.id).forEach((x) => ps.createEl("option", { value: x.id, text: "⛓ " + x.name }));
+        d.parts.forEach((x) => ps.createEl("option", { value: x.id, text: "⛓ " + x.name + (x.id === p.id ? " (" + tx("diese Teile, Zeilen darüber") + ")" : "") }));
+        ps.createEl("option", { value: "__total__", text: "⛓ " + tx("Rezeptgewicht (gesamt, ohne diesen Teil)") });
         ps.value = ing.refPart;
-        ps.onchange = () => { ing.refPart = ps.value; const o = d.parts.find((x) => x.id === ps.value); if (o) ing.name = o.name; this.changed(); };
+        ps.onchange = () => { ing.refPart = ps.value; ing.refMinus = ""; ing.refIng = ""; ing.refTerms = []; const o = d.parts.find((x) => x.id === ps.value); if (o) ing.name = o.name; this.render(); this.scheduleSave(); };
+        const opt = nameTd.createDiv("rm-link-opts");
+        const pctIn = opt.createEl("input", { cls: "rm-input rm-w60", type: "text", attr: { inputmode: "decimal", title: tx("Anteil der Summe in %") } });
+        pctIn.value = ing.refPct > 0 && ing.refPct !== 100 ? fmt(ing.refPct, 3) : "";
+        pctIn.placeholder = "100";
+        opt.createSpan({ cls: "rm-muted", text: tx("% der Summe") });
+        pctIn.oninput = () => { ing.refPct = parseNum(pctIn.value) || 100; this.changed(); };
+        const tgt = d.parts.find((x) => x.id === ing.refPart);
+        if (tgt && tgt.ingredients.length) {
+          const ms = opt.createEl("select", { cls: "dropdown rm-link-minus", attr: { title: tx("Eine Zutat dieses Teils von der Summe abziehen") } });
+          ms.createEl("option", { value: "", text: tx("− nichts abziehen") });
+          tgt.ingredients.forEach((x) => { if (x.id !== ing.id) ms.createEl("option", { value: x.id, text: "− " + (x.name || "?") }); });
+          ms.value = ing.refMinus || "";
+          ms.onchange = () => { ing.refMinus = ms.value; this.changed(); };
+        }
+        if (tgt && ing.refPart !== "__total__" && tgt.ingredients.length) {
+          const is = opt.createEl("select", { cls: "dropdown rm-link-minus", attr: { title: tx("Statt der Summe nur eine Zutat dieses Teils verwenden") } });
+          is.createEl("option", { value: "", text: tx("Summe des Teils") });
+          if (tgt.mode === "percent") is.createEl("option", { value: "__base__", text: tx("Basis (100 %) des Teils") });
+          tgt.ingredients.forEach((x) => { if (x.id !== ing.id) is.createEl("option", { value: x.id, text: x.name || "?" }); });
+          is.value = ing.refIng || "";
+          is.onchange = () => { ing.refIng = is.value; this.changed(); this.render(); };
+        }
+        /* weitere Glieder (+/−) */
+        ing.refTerms = ing.refTerms || [];
+        ing.refTerms.forEach((t, ti) => {
+          const trow = nameTd.createDiv("rm-link-opts");
+          const sg = trow.createEl("select", { cls: "dropdown rm-w60" });
+          sg.createEl("option", { value: "1", text: "+" }); sg.createEl("option", { value: "-1", text: "−" });
+          sg.value = t.s < 0 ? "-1" : "1";
+          sg.onchange = () => { t.s = Number(sg.value); this.changed(); };
+          const tp = trow.createEl("select", { cls: "dropdown rm-link-minus" });
+          d.parts.forEach((x) => tp.createEl("option", { value: x.id, text: x.name + (x.id === p.id ? " (" + tx("diese Teile, Zeilen darüber") + ")" : "") }));
+          tp.createEl("option", { value: "__total__", text: tx("Rezeptgewicht (gesamt, ohne diesen Teil)") });
+          tp.value = t.part;
+          tp.onchange = () => { t.part = tp.value; t.ing = ""; this.changed(); this.render(); };
+          const tq = d.parts.find((x) => x.id === t.part);
+          if (tq && t.part !== "__total__") {
+            const ti2 = trow.createEl("select", { cls: "dropdown rm-link-minus" });
+            ti2.createEl("option", { value: "", text: tx("Summe des Teils") });
+            if (tq.mode === "percent") ti2.createEl("option", { value: "__base__", text: tx("Basis (100 %) des Teils") });
+            tq.ingredients.forEach((x) => { if (x.id !== ing.id) ti2.createEl("option", { value: x.id, text: x.name || "?" }); });
+            ti2.value = t.ing || "";
+            ti2.onchange = () => { t.ing = ti2.value; this.changed(); };
+          }
+          const rm = trow.createEl("button", { cls: "rm-icon-btn", attr: { "aria-label": tx("Glied entfernen") } });
+          setIcon(rm, "x");
+          rm.onclick = () => { ing.refTerms.splice(ti, 1); this.scheduleSave(); this.render(); };
+        });
+        const addT = opt.createEl("button", { cls: "rm-icon-btn", attr: { "aria-label": tx("Weiteres Glied (+/−) hinzufügen") } });
+        setIcon(addT, "plus");
+        addT.onclick = () => {
+          const o2 = d.parts.find((x) => x.id !== p.id);
+          if (!o2) return;
+          ing.refTerms.push({ s: 1, part: o2.id, ing: "" });
+          this.scheduleSave(); this.render();
+        };
       } else {
         const nameIn = nameTd.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("Zutat"), attr: { list: this.listId } });
         nameIn.value = ing.name;
@@ -2852,11 +3038,11 @@ class RecipeEditorView extends ItemView {
       const lk = tr.createEl("td").createEl("button", { cls: "rm-icon-btn", attr: { "aria-label": ing.refPart ? tx("Verknüpfung lösen") : tx("Mit Summe eines anderen Teils verknüpfen (z. B. Poolish)") } });
       setIcon(lk, ing.refPart ? "unlink" : "link");
       lk.onclick = () => {
-        if (ing.refPart) ing.refPart = "";
+        if (ing.refPart) { ing.refPart = ""; ing.refPct = 100; ing.refMinus = ""; ing.refIng = ""; ing.refTerms = []; }
         else {
           const o = d.parts.find((x) => x.id !== p.id);
           if (!o) return new Notice(tx("Es gibt keinen anderen Teil zum Verknüpfen."));
-          ing.refPart = o.id; ing.name = o.name;
+          ing.refPart = o.id; ing.name = o.name; ing.refPct = 100; ing.refMinus = ""; ing.refIng = ""; ing.refTerms = [];
         }
         this.scheduleSave(); this.render();
       };
@@ -3044,6 +3230,50 @@ class RecipeEditorView extends ItemView {
       this.scheduleSave(); this.render();
       new Notice(tx("Mengen umgerechnet ×") + fmt(f, 4));
     };
+  }
+
+  renderPatt(el) {
+    const d = this.data;
+    if (!d.patt) {
+      const b = el.createEl("button", { cls: "rm-btn rm-btn-sm" });
+      setIcon(b.createSpan(), "plus");
+      b.createSpan({ text: tx("PATT-Programm anlegen (S0 – S4)") });
+      b.onclick = () => {
+        d.patt = { collect: "", stages: ["S0", "S1", "S2", "S3", "S4"].map((n) => ({ name: n, time: "", temp: "", humidity: "" })), notes: "", photo: "" };
+        this.scheduleSave(); this.render();
+      };
+      return;
+    }
+    const pt = d.patt;
+    const f1 = el.createDiv("rm-param-row");
+    f1.createDiv({ cls: "rm-label", text: tx("Sammeln") });
+    const ci = f1.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("z. B. + 8 °C und 85 % Feuchte") });
+    ci.value = pt.collect || ""; ci.oninput = () => { pt.collect = ci.value; this.scheduleSave(); };
+    const box = el.createDiv("rm-patt-edit");
+    const head = box.createDiv("rm-patt-row rm-patt-head");
+    [tx("Stufe"), tx("Zeit"), tx("Temperatur"), tx("Feuchte"), ""].forEach((h) => head.createDiv({ text: h }));
+    pt.stages.forEach((x, i) => {
+      const row = box.createDiv("rm-patt-row");
+      [["name", "S" + i], ["time", "1:20 Std."], ["temp", "18 °C"], ["humidity", "90 %"]].forEach(([k, ph]) => {
+        const inp = row.createEl("input", { cls: "rm-input", type: "text", placeholder: ph });
+        inp.value = x[k] || ""; inp.oninput = () => { x[k] = inp.value; this.scheduleSave(); };
+      });
+      const rm = row.createEl("button", { cls: "rm-icon-btn", attr: { "aria-label": tx("Entfernen") } });
+      setIcon(rm, "x");
+      rm.onclick = () => { pt.stages.splice(i, 1); this.scheduleSave(); this.render(); };
+    });
+    const add = el.createEl("button", { cls: "rm-btn rm-btn-sm" });
+    setIcon(add.createSpan(), "plus");
+    add.createSpan({ text: tx("Stufe") });
+    add.onclick = () => { pt.stages.push({ name: "S" + pt.stages.length, time: "", temp: "", humidity: "" }); this.scheduleSave(); this.render(); };
+    const nl = el.createDiv({ cls: "rm-label", text: tx("Hinweise zum PATT (z. B. Endzeit, Stehzeiten)") });
+    const ta = el.createEl("textarea", { cls: "rm-textarea", attr: { rows: "3" } });
+    ta.value = pt.notes || ""; ta.oninput = () => { pt.notes = ta.value; this.scheduleSave(); };
+    el.createDiv({ cls: "rm-label", text: tx("Foto der Einstellung") });
+    this.photoField(el, () => pt.photo, (p) => { pt.photo = p; this.scheduleSave(); }, d.title + "-patt");
+    const del = el.createEl("button", { cls: "rm-btn rm-btn-sm" });
+    del.setText(tx("PATT-Programm entfernen"));
+    del.onclick = () => { d.patt = null; this.scheduleSave(); this.render(); };
   }
 
   renderParams(el) {
