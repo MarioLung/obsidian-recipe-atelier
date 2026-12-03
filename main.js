@@ -938,6 +938,26 @@ function summaryComment(d) {
     }).filter((x) => x.trim());
     if (items.length) L.push(p.name + ": " + items.join(", "));
   });
+  /* Kennwerte wie in der Ansicht: Teigeinlage, Preßzahl, Stückzahl */
+  const y = d.yield || {};
+  const wt = (g) => (g >= 1000 ? (g / 1000).toFixed(3).replace(/\.?0+$/, "") + " kg" : Math.round(g * 10) / 10 + " g");
+  if (calc && y.mode === "pieces" && y.pieceWeight > 0 && calc.pieces != null) {
+    if (y.pressSize > 0) {
+      L.push("Teigeinlage: " + wt(y.pieceWeight * y.pressSize) + " je Preß" + (y.pieceNote ? " – " + y.pieceNote : ""));
+      L.push("Preßzahl ca.: " + (calc.pieces / y.pressSize).toFixed(2));
+      L.push("Stückzahl ca.: " + calc.pieces.toFixed(1) + " (Preßzahl × " + y.pressSize + ")");
+    } else {
+      L.push("Teigeinlage: " + wt(y.pieceWeight) + " je Stück" + (y.pieceNote ? " – " + y.pieceNote : ""));
+      L.push("Stückzahl ca.: " + calc.pieces.toFixed(1));
+    }
+  } else if (y.mode === "trays" && y.portions) L.push("Blech: " + (y.traySize || "") + " " + y.portions);
+  else if (y.mode === "portions" && y.portions) L.push("Portionen: " + y.portions);
+  d.parts.forEach((p) => { if (p.totalLabel || p.totalNote) L.push((p.totalLabel || "") + (p.totalNote ? ": " + p.totalNote : "")); });
+  if (d.patt && ((d.patt.stages || []).length || d.patt.collect || d.patt.notes)) {
+    L.push("PATT-Programm (Gärunterbrechung)" + (d.patt.collect ? " Sammeln: " + d.patt.collect : ""));
+    (d.patt.stages || []).forEach((x) => L.push(x.name + ": " + [x.time, x.temp, x.humidity].filter(Boolean).join(", ")));
+    if (d.patt.notes) L.push(d.patt.notes);
+  }
   (d.params || []).forEach((x) => { if (x.label || x.value) L.push((x.label || "") + ": " + (x.value || "")); });
   (d.steps || []).forEach((x, i) => { if (x.text) L.push((i + 1) + ". " + x.text); });
   if (d.notes) L.push(d.notes);
