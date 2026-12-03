@@ -437,6 +437,9 @@ const EN = {
  "Anteil der Summe in %": "Share of the total in %",
   "Statt der Summe nur eine Zutat dieses Teils verwenden": "Use one ingredient of this part instead of the total",
   "Summe des Teils": "Total of the part",
+  "Weitere Angaben": "More details",
+  "Bemerkung zur Teigeinlage": "Note for the dough weight",
+  "z. B. Pressen und 2 zusammenschleifen": "e.g. press and roll two together",
   "Bemerkung": "Note",
   "Bemerkung zur Summenzeile": "Note for the total row",
   "z. B. 24 Stunden Quellzeit": "e.g. 24 hours soaking time",
@@ -1980,10 +1983,10 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
       g.createSpan({ cls: "rm-num", text: plugin.weightText(calc.total) });
     }
 
-    /* Kennwerte als eine Tabelle: Text | Wert (mit Formel) | Bemerkung – Berechnung Teigeinlage → Preßzahl → Stückzahl, danach die Parameter */
+    /* Berechnung: genau 3 Zeilen × 3 Spalten – Beschreibung | Wert | Bemerkung/Formel */
     const params = (r.params || []).filter((x) => x.label || x.value);
     const hasCalc = r.yield.mode === "pieces" && r.yield.pieceWeight > 0 && calc.pieces != null && calc.total > 0;
-    if (hasCalc || params.length) {
+    if (hasCalc) {
       const cb = root.createDiv("rm-calc");
       const line = (lab, val, note) => {
         const row = cb.createDiv("rm-calc-row");
@@ -1991,19 +1994,39 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
         row.createDiv({ cls: "rm-calc-val", text: val });
         row.createDiv({ cls: "rm-calc-formula rm-muted", text: note || "" });
       };
-      if (hasCalc) {
-        const ps = r.yield.pressSize;
-        if (ps > 0) {
-          const pe = r.yield.pieceWeight * ps;
-          line(tx("Teigeinlage"), plugin.weightText(pe), tx("je Preß"));
-          line(tx("Preßzahl ca."), fmt(calc.pieces / ps, 2) + " " + tx("Preß"), plugin.weightText(calc.total) + " ÷ " + plugin.weightText(pe));
-          line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), fmt(calc.pieces / ps, 2) + " × " + fmt(ps, 0));
-        } else {
-          line(tx("Teigeinlage"), fmt(r.yield.pieceWeight, 1) + " g", tx("je Stück"));
-          line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), plugin.weightText(calc.total) + " ÷ " + fmt(r.yield.pieceWeight, 1) + " g");
-        }
+      const ps = r.yield.pressSize;
+      const pn = r.yield.pieceNote || "";
+      if (ps > 0) {
+        const pe = r.yield.pieceWeight * ps;
+        line(tx("Teigeinlage"), plugin.weightText(pe), pn || tx("je Preß"));
+        line(tx("Preßzahl ca."), fmt(calc.pieces / ps, 2) + " " + tx("Preß"), plugin.weightText(calc.total) + " ÷ " + plugin.weightText(pe));
+        line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), fmt(calc.pieces / ps, 2) + " × " + fmt(ps, 0));
+      } else {
+        line(tx("Teigeinlage"), fmt(r.yield.pieceWeight, 1) + " g", pn || tx("je Stück"));
+        line(tx("Stückzahl ca."), fmt(calc.pieces, 1) + " " + tx("Stück"), plugin.weightText(calc.total) + " ÷ " + fmt(r.yield.pieceWeight, 1) + " g");
       }
-      params.forEach((x) => line(x.label, x.value, x.note));
+    }
+
+    /* Herstellungsdaten: feste Vorlage mit den Gruppen Teig / Backen / Weitere (bei allen Rezepten gleich) */
+    if (params.length) {
+      const groups = [
+        { key: "dough", title: tx("Teig"), icon: "wheat", re: /teigtemp|teigruhe|mischzeit|misch|knet|stehzeit|ballengare|pressenruhe|stanzen|touren|gare|aufarbeit|temperatur|dampfl|sauerteig|sauerart|führung|quell/i, items: [] },
+        { key: "bake", title: tx("Backen"), icon: "flame", re: /backtemp|backzeit|ofentemp|oberhitze|unterhitze|hitze|schwaden|stikken|programm|backen/i, items: [] },
+        { key: "other", title: tx("Weitere Angaben"), icon: "list", re: /./, items: [] },
+      ];
+      params.forEach((x) => { (groups[1].re.test(x.label || "") ? groups[1] : groups.find((g) => g.re.test(x.label || "")) || groups[2]).items.push(x); });
+      const wrapG = root.createDiv("rm-tpl");
+      groups.filter((g) => g.items.length).forEach((g) => {
+        const card = wrapG.createDiv("rm-tpl-card rm-tpl-" + g.key);
+        const hd = card.createDiv("rm-tpl-head");
+        setIcon(hd.createSpan({ cls: "rm-tpl-icon" }), g.icon);
+        hd.createSpan({ text: g.title });
+        g.items.forEach((x) => {
+          const row = card.createDiv("rm-tpl-row");
+          row.createDiv({ cls: "rm-tpl-label", text: x.label });
+          row.createDiv({ cls: "rm-tpl-val", text: String(x.value || "").replace(/\s+\/\s+/g, "\n") + (x.note ? "  (" + x.note + ")" : "") });
+        });
+      });
     }
 
     /* PATT-Programm (Gärunterbrechung) */
@@ -3178,6 +3201,9 @@ class RecipeEditorView extends ItemView {
         pri.onchange = () => { pri.value = ""; this.refresh(); };
         this.updaters.push((c) => this.setVal(pri, c.pieces != null ? fmt(c.pieces / y.pressSize, 2) : ""));
       }
+      const pnf = this.field(r2, tx("Bemerkung zur Teigeinlage"));
+      const pni = pnf.createEl("input", { cls: "rm-input", type: "text", placeholder: tx("z. B. Pressen und 2 zusammenschleifen") });
+      pni.value = y.pieceNote || ""; pni.oninput = () => { y.pieceNote = pni.value; this.scheduleSave(); };
       const bl = this.field(r2, tx("Backverlust (%) – optional"));
       const bli = bl.createEl("input", { cls: "rm-input", type: "text", attr: { inputmode: "decimal", placeholder: "10–25 %" } });
       bli.value = y.bakeLoss ? fmt(y.bakeLoss, 1) : "";

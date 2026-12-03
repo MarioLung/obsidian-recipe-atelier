@@ -224,3 +224,13 @@ body.is-mobile .rm-edit-table input[type="text"] { height: 36px; }
 .rm-part-view .rm-table td:nth-child(2) { width: 30%; }
 .rm-part-view .rm-table td:nth-child(3) { width: 20%; }
 .rm-part-view .rm-table td:nth-child(4) { width: 16%; }
+
+/* Herstellungsdaten-Vorlage: Gruppen Teig / Backen / Weitere */
+.rm-tpl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+.rm-tpl-card { border: 1px solid var(--background-modifier-border); border-radius: 8px; overflow: hidden; background: var(--background-primary-alt); }
+.rm-tpl-head { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-weight: 600; background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border); }
+.rm-tpl-icon { display: inline-flex; color: var(--interactive-accent); }
+.rm-tpl-row { display: grid; grid-template-columns: 9em 1fr; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--background-modifier-border); align-items: baseline; }
+.rm-tpl-row:last-child { border-bottom: 0; }
+.rm-tpl-label { color: var(--text-muted); }
+.rm-tpl-val { font-weight: 600; white-space: pre-line; }
