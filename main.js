@@ -1947,7 +1947,8 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
           tr.createEl("td", { cls: "rm-num", text: amountTxt });
         } else {
           tr.createEl("td", { cls: "rm-num", text: amountTxt });
-          tr.createEl("td", { text: row.ing.name + (row.ing.note ? " – " + row.ing.note : "") + (pieceTxt(row) ? " · " + pieceTxt(row) : "") });
+          tr.createEl("td", { text: row.ing.name });
+          tr.createEl("td", { cls: "rm-muted", text: [row.ing.note || "", pieceTxt(row)].filter(Boolean).join(" · ") });
         }
         if (showPct) tr.createEl("td", { cls: "rm-num rm-muted", text: row.percent != null ? fmt(row.percent, 1) + " %" : "" });
         if (showCostCol) {
@@ -1964,6 +1965,7 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
         } else {
           tr.createEl("td", { cls: "rm-num", text: plugin.weightText(pc.total) });
           tr.createEl("td", { text: p.totalLabel });
+          tr.createEl("td");
         }
         if (showPct) tr.createEl("td");
         if (showCostCol) tr.createEl("td", { cls: "rm-cost" });
