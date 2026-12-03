@@ -1883,14 +1883,7 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
     };
     if (calc.total > 0) stat(r.totalLabel || tx("Gesamtgewicht"), plugin.weightText(calc.total));
     if (r.yield.mode === "pieces" && calc.pieces != null) {
-      if (r.yield.pressSize > 0) {
-        stat(tx("Teigeinlage je Preß"), plugin.weightText(r.yield.pieceWeight * r.yield.pressSize));
-        stat(tx("Preßzahl ca."), fmt(calc.pieces / r.yield.pressSize, 2));
-        stat(tx("Stückzahl ca. (Preßzahl × ") + fmt(r.yield.pressSize, 0) + ")", fmt(calc.pieces, 1));
-      } else {
-        stat(tx("Teigeinlage je Stück"), fmt(r.yield.pieceWeight, 1) + " g");
-        stat(tx("Stückzahl ca."), fmt(calc.pieces, 1));
-      }
+      /* Teigeinlage / Preßzahl / Stückzahl stehen in der Kennwert-Tabelle unter der Rezeptur */
       if (calc.bakedPiece) stat(tx("Gebäckgewicht (−") + fmt(r.yield.bakeLoss, 1) + " %)", fmt(calc.bakedPiece, 1) + " g");
     }
     if (r.yield.mode === "portions" && r.yield.portions) stat(tx("Portionen"), fmt(r.yield.portions, 1));
