@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.1
+- Removed the `:has` CSS selector (performance); the hidden search summary block is now hidden via a class set by the plugin.
+
 ## 1.4.0
 - Moulds with dough weight: a recipe can list several moulds (name | dough weight in g); the piece count per mould is calculated from the recipe weight (e.g. Bundt pan 2.82 kg, loaf tin 0.95 kg). Shown in the recipe view, editable, exported to Excel with formulas.
 - Part description: each part can have a multi-line description below its table (e.g. notes on a pre-ferment). Shown as a formatted block, editable in the part settings, written to the Excel export and the search summary.
