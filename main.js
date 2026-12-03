@@ -1635,6 +1635,16 @@ class RecipeManagerPlugin extends Plugin {
     if (u.kind === "count") return { kind: "count", perUnit: ing.preis / ing.gewicht };
     return null;
   }
+  /** Rohstoff → Gewicht pro Stück in g (z. B. Ei 50 g) für die Anzeige „≈ n Stück“ */
+  pieceIndex() {
+    const m = new Map();
+    this.ingredients().forEach((i) => {
+      if (!(i.stueck > 0)) return;
+      m.set(i.name.trim().toLowerCase(), i.stueck);
+      if (i.id) m.set("#" + i.id, i.stueck);
+    });
+    return m;
+  }
   costIndex() {
     const m = new Map();
     this.ingredients().forEach((i) => {
@@ -1888,6 +1898,14 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
 
     /* Teile */
     const showCostCol = hasCost;
+    const pidx = plugin.pieceIndex();
+    const pieceTxt = (row) => {
+      if (row.ing.refPart && !row.ing.refIng) return "";
+      const pw = (row.ing.ingId && pidx.get("#" + row.ing.ingId)) || pidx.get(String(row.ing.name || "").trim().toLowerCase());
+      if (!pw || !(row.grams > 0)) return "";
+      const n = row.grams / pw;
+      return "≈ " + (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : fmt(n, 1)) + " " + tx("Stück");
+    };
     const drawPart = (p, host) => {
       const pc = calc.parts[p.id];
       const box = host.createDiv("rm-part-view");
@@ -1900,11 +1918,11 @@ function renderRecipeCard(container, data, plugin, sourcePath) {
         const amountTxt = p.mode === "percent" ? plugin.weightText(row.grams) : fmt(row.amount, 3) + " " + row.unit;
         if (p.mode === "percent") {
           tr.createEl("td", { text: row.ing.name });
-          tr.createEl("td", { cls: "rm-muted", text: row.ing.note || "" });
+          tr.createEl("td", { cls: "rm-muted", text: [row.ing.note || "", pieceTxt(row)].filter(Boolean).join(" · ") });
           tr.createEl("td", { cls: "rm-num", text: amountTxt });
         } else {
           tr.createEl("td", { cls: "rm-num", text: amountTxt });
-          tr.createEl("td", { text: row.ing.name + (row.ing.note ? " – " + row.ing.note : "") });
+          tr.createEl("td", { text: row.ing.name + (row.ing.note ? " – " + row.ing.note : "") + (pieceTxt(row) ? " · " + pieceTxt(row) : "") });
         }
         if (showPct) tr.createEl("td", { cls: "rm-num rm-muted", text: row.percent != null ? fmt(row.percent, 1) + " %" : "" });
         if (showCostCol) {
